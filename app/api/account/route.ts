@@ -13,6 +13,7 @@ export async function DELETE(req:Request){try{
     run('DELETE FROM readings WHERE order_id IN(SELECT id FROM orders WHERE customer_id=?)',c.id);
     run("UPDATE credits SET email='da-xoa',remaining=0 WHERE order_id IN(SELECT id FROM orders WHERE customer_id=?)",c.id);
     run("UPDATE orders SET email='da-xoa',input='{}',status=CASE WHEN status='pending' THEN 'cancelled' ELSE status END WHERE customer_id=?",c.id);
+    run('DELETE FROM saved_dates WHERE customer_id=?',c.id);
     run('DELETE FROM birth_profiles WHERE customer_id=?',c.id);run('DELETE FROM customer_sessions WHERE customer_id=?',c.id);run('DELETE FROM customer_auth_tokens WHERE customer_id=?',c.id);
     run("UPDATE customers SET email=?,password_hash='',verified=0,status='deleted' WHERE id=?",`deleted-${c.id}@invalid.local`,c.id);
     run('INSERT INTO audit_log(action,target,detail,created) VALUES (?,?,?,?)','customer-erase',c.id,'{}',Date.now());

@@ -19,6 +19,7 @@ export function db(): DB {
     CREATE TABLE IF NOT EXISTS customer_sessions (hash TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id),expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS customer_auth_tokens (hash TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id),purpose TEXT NOT NULL,expires INTEGER NOT NULL,used INTEGER);
     CREATE TABLE IF NOT EXISTS birth_profiles (id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id),label TEXT NOT NULL,input TEXT NOT NULL,created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS saved_dates (id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,date TEXT NOT NULL,activity TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created INTEGER NOT NULL,updated INTEGER NOT NULL,UNIQUE(customer_id,date,activity));
     CREATE TABLE IF NOT EXISTS orders (
       id TEXT PRIMARY KEY, code INTEGER UNIQUE NOT NULL, token_hash TEXT UNIQUE NOT NULL,
       email TEXT NOT NULL, product TEXT NOT NULL, amount INTEGER NOT NULL, quantity INTEGER NOT NULL,

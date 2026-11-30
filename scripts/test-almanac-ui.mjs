@@ -29,6 +29,32 @@ try{
   expect(typography.family).toContain('Be Vietnam Almanac');expect(typography.loaded).toBeGreaterThan(0);
   pass('Font tiếng Việt tải từ website khi Google Fonts bị chặn; trình duyệt tiếng Anh vẫn dùng ngày/tháng/năm và giờ Việt Nam');
   pass('URL cố định hiển thị đúng ngày, đủ bảng giờ và thông tin âm lịch');
+  for(const [date,activity,status,title] of [
+    ['2026-12-03','xuatHanh','recommended','Ngày tốt cho xuất hành'],
+    ['2026-02-17','cuoiHoi','avoid','Ngày nên kiêng cưới hỏi'],
+    ['2026-12-02','khaiTruong','unknown','Chưa rõ tốt xấu cho khai trương'],
+    ['2026-12-07','xuatHanh','mixed','Cần cân nhắc việc xuất hành'],
+  ]){
+    await page.goto(`${base}/xem-ngay/${date}?viec=${activity}`);
+    await expect(page.locator('#day-verdict-title')).toHaveText(title);
+    await expect(page.locator('#ket-luan-ngay')).toHaveClass(new RegExp('is-'+status));
+    const order=await page.evaluate(()=>document.querySelector('#ket-luan-ngay').compareDocumentPosition(document.querySelector('.day-sheet')));
+    expect(order&4).toBeTruthy();
+    await expect(page.locator('.month-verdict-legend')).toContainText('Chưa rõ tốt xấu');
+    await page.locator('#ket-luan-ngay').screenshot({path:`${out}/verdict-${status}.png`});
+  }
+  await expect(page.locator('.day-verdict-periods')).toContainText('09:52:31');
+  await expect(page.locator('.day-verdict-periods')).toContainText('Tốt cho việc này');
+  await expect(page.locator('.day-verdict-periods')).toContainText('Nên tránh việc này');
+  await page.goto(base+'/xem-ngay/2026-12-03');
+  expect(await page.locator('.day-verdict-group a').count()).toBe(7);
+  await page.locator('.day-verdict-group a').filter({hasText:'Xuất hành'}).click();
+  await expect(page.locator('#day-verdict-title')).toHaveText('Ngày tốt cho xuất hành');
+  await page.setViewportSize({width:390,height:900});
+  await page.locator('#ket-luan-ngay').scrollIntoViewIfNeeded();
+  await page.screenshot({path:`${out}/verdict-mobile.png`});
+  await page.goto(base+'/xem-ngay/2026-11-30');
+  pass('Kết luận nhanh đứng trước lịch ngày, nêu rõ 4 trạng thái, chọn việc trực tiếp và tách trước/sau giao tiết');
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:1000});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -78,7 +104,7 @@ try{
   await expect(page.locator('.day-focused-result')).toContainText('Cưới hỏi');
   await expect(page.locator('.month-active-filter')).toContainText('Cưới hỏi');
   await expect(page).toHaveURL(/viec=cuoiHoi/);
-  await expect(page.locator('.month-note[role=status]')).toContainText('ngày phù hợp');
+  await expect(page.locator('.month-note[role=status]')).toContainText('ngày được ghi tốt');
   await page.getByRole('link',{name:'Tháng sau',exact:true}).click();
   await expect(page).toHaveURL(/\/xem-ngay\/2026-12-01\?viec=cuoiHoi#lich-thang$/);
   await expect(page.locator('h1')).toContainText('01/12/2026');

@@ -6,18 +6,17 @@ import { useSearchParams } from 'next/navigation';
 import type { AlmanacDay } from '@/lib/almanac';
 import { ACTIVITY_RULES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
 import { almanacHref, parseActivity } from '@/lib/almanac-navigation';
-import { formatVietnamDate, isAlmanacDate, shiftDate } from '@/lib/almanac-date';
+import { SaveAlmanacDate } from './SavedAlmanacDates';
+import { formatVietnamDate, isAlmanacDate, shiftDate, MAX_DATE } from '@/lib/almanac-date';
 import AlmanacCalendar, { type CalendarDay } from './AlmanacCalendar';
 import AlmanacDatePicker from './AlmanacDatePicker';
+import AlmanacVerdict from './AlmanacVerdict';
 
 const STATUS_COPY: Record<AssessmentStatus, string> = {
   recommended: 'Bảng nguồn ghi thuận cho công việc này, không có ý kiến trái ngược trong các điều kiện đang xét.',
   avoid: 'Có điều kiêng trong bảng nguồn hoặc ngày kỵ dân gian. Xem căn cứ bên dưới trước khi cân nhắc.',
   mixed: 'Các bảng đối chiếu hoặc các khoảng trước/sau giao tiết cho nhận định khác nhau. Cần đọc từng căn cứ.',
   unknown: 'Nguồn chưa ghi rõ công việc này. Kết quả này không có nghĩa là ngày xấu.',
-};
-const STATUS_SHORT: Record<AssessmentStatus, string> = {
-  recommended: 'Thuận', avoid: 'Nên kiêng', mixed: 'Khác ý kiến', unknown: 'Chưa rõ',
 };
 function Reasons({ assessment }: { assessment: ActivityAssessment }) {
   return <div className="day-assessment-reasons">{assessment.periods.map(period => <div key={period.from}>
@@ -44,8 +43,6 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
   }, [calendarOpen]);
   const previous = shiftDate(date,-1), next = shiftDate(date,1);
   const selected = activity === 'all' ? null : assessments[activity];
-  const counts = Object.fromEntries((Object.keys(STATUS_SHORT) as AssessmentStatus[]).map(status => [status,
-    Object.values(assessments).filter(a => a.status === status).length])) as Record<AssessmentStatus,number>;
   const suggestions = activity === 'all' ? [] : days.filter(d => d.solarDate > date && d.statuses[activity] === 'recommended').slice(0,3);
   function changeActivity(value: string) {
     const filter = parseActivity(value);
@@ -78,13 +75,10 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
     </section>
     <div className="day-workspace">
       <div className="day-workspace-main">
+        <AlmanacVerdict date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
         {overview}
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
-          <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Ngày này phù hợp việc gì?</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
-          <div className="day-activity-select"><label htmlFor="day-activity">Việc cần xem</label><select id="day-activity" value={activity} onChange={e=>changeActivity(e.target.value)}>
-            <option value="all">Tổng quan các công việc</option>
-            {(Object.keys(ACTIVITY_RULES) as ActivityId[]).map(id=><option key={id} value={id}>{ACTIVITY_RULES[id].label}</option>)}
-          </select></div>
+          <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Căn cứ đánh giá theo công việc</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
           {boundary && <p className="day-boundary-note">{boundary}</p>}
           <p className="day-sr-only" role="status">{activity === 'all' ? 'Đang xem tổng quan 7 công việc.' : `${ACTIVITY_RULES[activity].label}: ${ASSESSMENT_LABELS[assessments[activity].status]}`}</p>
           {selected && activity !== 'all' ? <div className={`day-focused-result is-${selected.status}`}>
@@ -94,9 +88,9 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
               {suggestions.length ? <div>{suggestions.map(d=><Link prefetch={false} key={d.solarDate} href={almanacHref(d.solarDate,activity)}>{formatVietnamDate(d.solarDate)}</Link>)}</div>
                 : <p>Chưa có ngày được ghi thuận sau ngày đang xem trong tháng này.{nextMonth && <> <Link prefetch={false} href={almanacHref(nextMonth,activity)}>Tra tháng sau</Link>.</>}</p>}
             </div>
+            <SaveAlmanacDate key={`${date}:${activity}`} date={date} activity={activity}/>
             <button className="day-text-button" type="button" onClick={()=>changeActivity('all')}>Xem lại tất cả công việc</button>
           </div> : <>
-            <div className="day-result-counts" aria-label="Tổng hợp trạng thái">{(Object.keys(STATUS_SHORT) as AssessmentStatus[]).map(status=><div key={status} className={`is-${status}`}><b>{counts[status]}</b><span>{STATUS_SHORT[status]}</span></div>)}</div>
             <div className="day-assessment-grid">{(Object.keys(ACTIVITY_RULES) as ActivityId[]).map(id=>{
               const assessment=assessments[id];
               return <details key={id} className={`day-assessment is-${assessment.status}`}>
@@ -108,6 +102,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
           <p className="day-assessment-note">Tham khảo theo bảng lịch cổ truyền, chưa xét tuổi riêng. Trạng thái “chưa đủ dữ liệu” không có nghĩa là ngày xấu.</p>
         </section>
         {quickInfo}
+        <section className="day-card day-planner-entry"><div><h2>Tìm ngày cho một công việc</h2><p>Tra một khoảng thời gian, so sánh và lưu ngày kèm ghi chú.</p></div><Link className="btn-outline" href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity==='all'?'xuatHanh':activity}`}>Tìm & so sánh ngày →</Link></section>
       </div>
       <aside id="workspace-calendar" className={`day-workspace-aside ${calendarOpen ? 'is-open' : ''}`} aria-label="Tra cứu trong tháng">
         <AlmanacCalendar days={days} selectedDate={date} today={today} previousMonth={previousMonth} nextMonth={nextMonth} filter={activity} />

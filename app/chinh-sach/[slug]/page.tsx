@@ -9,6 +9,7 @@ const policies: Record<string,{title:string;paragraphs:string[]}> = {
     'Đơn hàng và kết quả cần đăng nhập đúng tài khoản sở hữu. Đơn cũ chưa gắn tài khoản chỉ được nhận lại khi email tài khoản đã xác minh trùng email đặt đơn. Không công khai đường link hoặc bản sao nội dung cá nhân.'
   ]},
   'bao-mat': {title:'Chính sách bảo mật',paragraphs:[
+    'Khi bạn chọn lưu ngày, website lưu ngày dương lịch, công việc và ghi chú riêng tư cùng tài khoản. Bạn có thể sửa ghi chú, xóa từng ngày trong tài khoản; dữ liệu này được xóa khi xóa tài khoản và không được đưa vào sự kiện phân tích. Ghi chú lưu ngày không được gửi cho dịch vụ AI để tạo bài luận.',
     'Để cung cấp dịch vụ, website lưu email nhận kết quả, tên nếu bạn nhập, ngày giờ sinh, giới tính, lịch âm/dương, năm xem hạn, đơn hàng, giao dịch thanh toán, số lượt và bài luận đã tạo. Nếu tự nguyện chọn chủ đề, hoàn cảnh hoặc ghi chú, thông tin này được lưu trong bài riêng; bạn có thể thay đổi hoặc xóa bằng lựa chọn đọc tổng thể mà không dùng thêm lượt.',
     'Thông tin lá số và dữ liệu liên quan có thể được xử lý qua hạ tầng kỹ thuật đối tác để lập bài luận, gửi bản sao qua email (nếu tính năng gửi thư được bật) và đối soát giao dịch qua cổng thanh toán. Website không yêu cầu lưu mật khẩu ngân hàng hay thông tin thẻ.',
     'Dữ liệu được dùng để lập lá số, tạo và gửi bài luận, đối soát thanh toán, hỗ trợ khách hàng và vận hành dịch vụ. Chúng tôi không công bố công khai thông tin ngày giờ sinh hoặc kết quả của bạn.',

@@ -11,6 +11,21 @@ const { ACTIVITY_NAMES, assessActivities } = require('../lib/almanac-activities.
 const checks = [];
 function test(name, fn) { fn(); checks.push(name); console.log('PASS ' + name); }
 
+test('Kết luận nhanh phân biệt việc tốt, kiêng, trái chiều và thiếu dữ liệu, không cộng điểm',()=>{
+  const {summarizeDay,activityVerdict}=require('../lib/almanac-verdict.ts');
+  const ids=Object.keys(require('../lib/almanac-activities.ts').ACTIVITY_RULES);
+  const fixture=status=>Object.fromEntries(ids.map(id=>[id,{status,periods:[]}]));
+  for(const status of ['recommended','avoid','mixed','unknown']){
+    const result=summarizeDay(fixture(status));assert.equal(result.status,status);assert.equal(result.groups[status].length,7);
+  }
+  const input=fixture('unknown');input.xuatHanh.status='recommended';input.cuoiHoi.status='avoid';
+  const result=summarizeDay(input);assert.equal(result.status,'mixed');assert.deepEqual(result.groups.recommended,['xuatHanh']);assert.deepEqual(result.groups.avoid,['cuoiHoi']);assert.equal(result.groups.unknown.length,5);
+  assert.match(activityVerdict('xuatHanh','recommended').title,/Ngày tốt cho xuất hành/);
+  assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên kiêng cưới hỏi/);
+  assert.match(activityVerdict('khaiTruong','unknown').title,/Chưa rõ tốt xấu/);
+  assert.match(activityVerdict('xuatHanh','mixed').description,/thay đổi trong ngày/);
+});
+
 test('Ngày giờ hiển thị theo Việt Nam, giữ nguyên ngày ISO để tính toán', () => {
   assert.equal(formatVietnamDate('2026-02-01'),'01/02/2026');
   assert.equal(formatVietnamDateTime('2026-11-22 14:23'),'14:23 ngày 22/11/2026');

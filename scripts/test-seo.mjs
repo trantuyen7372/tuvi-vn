@@ -48,6 +48,14 @@ for(const [path,html] of pages){
     if(!href.startsWith('/')&&!href.startsWith('#'))continue;
     const target=new URL(href,origin+path);
     if(/^\/(api|la-so|tai-khoan|luan-giai|don-hang|quan-tri|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau|xac-minh-email)(\/|$)/.test(target.pathname))continue;
+    // Interactive search/comparison URLs are utility pages, excluded from the sitemap.
+    if(target.pathname==='/xem-ngay/tim-ngay'){
+      const response=await fetch(base+target.pathname),html=await response.text();
+      assert.equal(response.status,200,target.pathname);
+      assert.match(response.headers.get('x-robots-tag')||'',/noindex/);
+      assert.match(content(html,'robots')||'',/noindex/);
+      continue;
+    }
     // Calendar dates outside the rolling sitemap are valid public pages.
     if(/^\/xem-ngay\/\d{4}-\d{2}-\d{2}$/.test(target.pathname)&&!publicPaths.has(target.pathname)){
       if(!datePages.has(target.pathname)){

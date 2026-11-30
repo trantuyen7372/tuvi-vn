@@ -19,7 +19,9 @@
     "test:commerce:http": "node scripts/test-commerce-http.mjs",
     "test:ui": "node scripts/test-ui.mjs",
     "test:mobile": "node scripts/test-mobile-usability.mjs",
-    "preview:customers": "node scripts/start-payment-demo.cjs --customers"
+    "preview:customers": "node scripts/start-payment-demo.cjs --customers",
+    "test:almanac:planner": "node scripts/test-almanac-planner.cjs",
+    "test:almanac:planner:ui": "node scripts/test-almanac-planner-ui.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.4.0",

@@ -1,0 +1,316 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Private saved almanac dates",
+    "version": "1.0.0",
+    "description": "Session-owned dates and plain-text notes. At most 100 entries per customer. Mutations limited to 120/hour. Duplicate date + activity updates the note. Account erasure removes entries."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3100",
+      "description": "Local development"
+    }
+  ],
+  "security": [
+    {
+      "customerSession": []
+    }
+  ],
+  "paths": {
+    "/api/account/dates": {
+      "get": {
+        "operationId": "listSavedDates",
+        "responses": {
+          "200": {
+            "description": "Success; private no-store and noindex response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dates"
+                  ],
+                  "properties": {
+                    "dates": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "$ref": "#/components/schemas/SavedDate"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveDate",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match configured SITE_URL"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success; private no-store and noindex response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "saved"
+                  ],
+                  "properties": {
+                    "saved": {
+                      "$ref": "#/components/schemas/SavedDate"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSavedDate",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match configured SITE_URL"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success; private no-store and noindex response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected; JSON error message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "customerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "tuvi_customer"
+      }
+    },
+    "schemas": {
+      "SavedDate": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "activity",
+          "note",
+          "created",
+          "updated"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Real date, 1900-01-01 through 2100-12-31"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "khaiTruong",
+              "cuoiHoi",
+              "xuatHanh",
+              "dongTho",
+              "nhapTrach",
+              "giaoDich",
+              "cauTai"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          },
+          "updated": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          }
+        }
+      },
+      "SaveDate": {
+        "type": "object",
+        "required": [
+          "date",
+          "activity",
+          "note"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Real date, 1900-01-01 through 2100-12-31"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "khaiTruong",
+              "cuoiHoi",
+              "xuatHanh",
+              "dongTho",
+              "nhapTrach",
+              "giaoDich",
+              "cauTai"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
