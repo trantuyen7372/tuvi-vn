@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { AlmanacDay } from '@/lib/almanac';
-import { ACTIVITY_RULES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
+import { ACTIVITY_RULES, ACTIVITY_GROUPS, SUPPORTED_ACTIVITIES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
 import { almanacHref, parseActivity } from '@/lib/almanac-navigation';
 import { SaveAlmanacDate } from './SavedAlmanacDates';
 import { formatVietnamDate, isAlmanacDate, shiftDate, MAX_DATE } from '@/lib/almanac-date';
@@ -16,7 +16,7 @@ import type {AlternativeDays} from '@/lib/almanac-planner';
 
 const STATUS_COPY: Record<AssessmentStatus, string> = {
   recommended: 'Bảng nguồn ghi thuận cho công việc này, không có ý kiến trái ngược trong các điều kiện đang xét.',
-  avoid: 'Có điều kiêng trong bảng nguồn hoặc ngày kỵ dân gian. Xem căn cứ bên dưới trước khi cân nhắc.',
+  avoid: 'Có điều kiêng trong bảng nên/kiêng. Xem căn cứ bên dưới trước khi cân nhắc.',
   mixed: 'Các bảng đối chiếu hoặc các khoảng trước/sau giao tiết cho nhận định khác nhau. Cần đọc từng căn cứ.',
   unknown: 'Nguồn chưa ghi rõ công việc này. Kết quả này không có nghĩa là ngày xấu.',
 };
@@ -82,20 +82,23 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
           <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Căn cứ đánh giá theo công việc</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
           {boundary && <p className="day-boundary-note">{boundary}</p>}
-          <p className="day-sr-only" role="status">{activity === 'all' ? 'Đang xem tổng quan 7 công việc.' : `${ACTIVITY_RULES[activity].label}: ${ASSESSMENT_LABELS[assessments[activity].status]}`}</p>
+          <p className="day-sr-only" role="status">{activity === 'all' ? `Đang xem tổng quan ${SUPPORTED_ACTIVITIES.length} công việc.` : `${ACTIVITY_RULES[activity].label}: ${ASSESSMENT_LABELS[assessments[activity].status]}`}</p>
           {selected && activity !== 'all' ? <div className={`day-focused-result is-${selected.status}`}>
             <div className="day-focused-heading"><h3>{ACTIVITY_RULES[activity].label}</h3><span className={`day-status is-${selected.status}`}>{ASSESSMENT_LABELS[selected.status]}</span></div>
             <p>{STATUS_COPY[selected.status]}</p><h4>Căn cứ đối chiếu</h4><Reasons assessment={selected} />
             <SaveAlmanacDate key={`${date}:${activity}`} date={date} activity={activity}/>
             <button className="day-text-button" type="button" onClick={()=>changeActivity('all')}>Xem lại tất cả công việc</button>
           </div> : <>
-            <div className="day-assessment-grid">{(Object.keys(ACTIVITY_RULES) as ActivityId[]).map(id=>{
+            {ACTIVITY_GROUPS.map(group=><details className="day-work-group" key={group.label}>
+              <summary><strong>{group.label}</strong><span>{group.ids.length} công việc</span><i aria-hidden="true">+</i></summary>
+              <div className="day-assessment-grid">{group.ids.map(id=>{
               const assessment=assessments[id];
               return <details key={id} className={`day-assessment is-${assessment.status}`}>
                 <summary><b>{ACTIVITY_RULES[id].label}</b><span className={`day-status is-${assessment.status}`}>{ASSESSMENT_LABELS[assessment.status]}</span><i aria-hidden="true">+</i></summary>
                 <Reasons assessment={assessment} /><button className="day-text-button" type="button" onClick={()=>changeActivity(id)}>Tìm ngày khác cho việc này</button>
               </details>;
-            })}</div>
+              })}</div>
+            </details>)}
           </>}
           <p className="day-assessment-note">Tham khảo theo bảng lịch cổ truyền, chưa xét tuổi riêng. Trạng thái “chưa đủ dữ liệu” không có nghĩa là ngày xấu.</p>
         </section>

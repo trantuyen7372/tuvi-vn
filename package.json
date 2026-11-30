@@ -23,7 +23,9 @@
     "test:almanac:planner": "node scripts/test-almanac-planner.cjs",
     "test:almanac:planner:ui": "node scripts/test-almanac-planner-ui.mjs",
     "test:almanac:feedback": "node scripts/test-almanac-feedback.cjs",
-    "test:almanac:feedback:ui": "node scripts/test-almanac-feedback-ui.mjs"
+    "test:almanac:feedback:ui": "node scripts/test-almanac-feedback-ui.mjs",
+    "audit:almanac:sources": "node scripts/compare-almanac-sources.cjs",
+    "test:almanac:sources": "node scripts/test-almanac-sources.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.4.0",

@@ -7,7 +7,7 @@ import AlmanacWorkspace from './AlmanacWorkspace';
 import {alternativeDays} from '@/lib/almanac-planner';
 import AlmanacTodayRefresh from './AlmanacTodayRefresh';
 import { formatVietnamDate, formatVietnamDateTime } from '@/lib/almanac-date';
-import { activityLabel, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
+import { ACTIVITY_RULES, SUPPORTED_ACTIVITIES, activityLabel, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
 
 export function almanacMetadata(date: string, isToday = false) {
   const day = getAlmanacDay(date), label = formatVietnamDate(date);
@@ -20,7 +20,7 @@ const FAQS = [
   ['Ngày hoàng đạo có tốt cho mọi công việc không?', 'Hoàng đạo là một yếu tố theo quan niệm truyền thống. Việc chọn ngày còn xét trực, sao, ngày kỵ và công việc cụ thể; các hệ thống có thể cho nhận định khác nhau.'],
   ['Tại sao có thể khác với lịch trên website khác?', 'Lịch Việt Nam dùng UTC+7. Ngoài khác biệt múi giờ, các bảng xem ngày có thể dùng tháng âm hoặc tháng tiết khí và những quy ước khác nhau. Phần nguồn giải thích quy ước của trang này.'],
   ['Giờ Tý 23:00–01:00 được hiểu thế nào?', 'Giờ Tý gồm hai phần nằm ở hai ngày dương. Bảng của một ngày ghi đoạn 00:00–01:00 và 23:00–24:00 thuộc ngày đang xem, với Can Chi giờ tính theo Can ngày đó.'],
-  ['Bộ lọc công việc đã xét tuổi của tôi chưa?', 'Chưa. Bộ lọc tra công việc trong bảng nên/kiêng theo Can Chi ngày và tháng tiết khí, đối chiếu thêm ngày kỵ dân gian. Những ý kiến khác nhau hoặc chưa ghi rõ được hiển thị riêng. Tuổi xung, trực và sao được trình bày để đối chiếu, không tự cộng thành điểm tốt/xấu.'],
+  ['Bộ lọc công việc đã xét tuổi của tôi chưa?', 'Chưa. Bộ lọc tra công việc trong bảng nên/kiêng theo Can Chi ngày và tháng tiết khí, ngày kỵ dân gian được hiển thị như lưu ý riêng và không tự thay đổi kết luận. Những ý kiến khác nhau hoặc chưa ghi rõ trong bảng được hiển thị riêng. Tuổi xung, trực và sao được trình bày để đối chiếu, không tự cộng thành điểm tốt/xấu.'],
 ];
 
 function Card({ id, title, children, className = '' }: { id: string; title: string; children: ReactNode; className?: string }) {
@@ -85,11 +85,11 @@ export default function AlmanacPage({ date, isToday = false }: { date: string; i
           <p className="day-caption">{period.from}–{period.to} · Can Chi ngày {day.canChiDay} · Tháng tiết khí {period.month}</p>
           <div className="day-activity-columns"><div><h3 className="day-good-text">Nguồn ghi nên làm</h3><ul>{period.yi.map((code,i) => <li key={`${code}-${i}`}>{activityLabel(code)}</li>)}</ul></div><div><h3 className="day-caution-text">Nguồn ghi kiêng làm</h3><ul>{period.ji.map((code,i) => <li key={`${code}-${i}`}>{activityLabel(code)}</li>)}</ul></div></div>
         </div>)}
-        <details className="day-explanation"><summary>Căn cứ của gợi ý trong ngày</summary><ul>{day.activityReasons.map(reason => <li key={reason}>{reason}</li>)}</ul><p>Bản dịch giữ riêng động thổ xây dựng với đào huyệt; cầu tài với thu/nạp tài. Nếu bảng có ý kiến khác với ngày kỵ dân gian, kết quả được ghi là có ý kiến khác nhau. <a href="#cach-loc-ngay">Xem đầy đủ quy tắc đang áp dụng</a>.</p></details>
+        <details className="day-explanation"><summary>Căn cứ của gợi ý trong ngày</summary><ul>{day.activityReasons.map(reason => <li key={reason}>{reason}</li>)}</ul><p>Bản dịch giữ riêng động thổ xây dựng với đào huyệt; cầu tài với thu/nạp tài. Ngày kỵ dân gian được hiển thị như lưu ý riêng; chưa đủ căn cứ để áp dụng một điều kiêng cho mọi công việc. <a href="#cach-loc-ngay">Xem đầy đủ quy tắc đang áp dụng</a>.</p></details>
       </Card>
       <Card id="ngay-ky" title="Ngày kỵ dân gian">
         {day.taboos.length ? <ul className="day-rule-list">{day.taboos.map(t => <li key={t.name}><b>{t.name}</b><p>{t.description}</p></li>)}</ul> : <p>Không trùng Tam Nương, Nguyệt Kỵ hoặc Dương Công kỵ nhật theo bảng đang áp dụng.</p>}
-        <p className="day-caption">Ngày kỵ được tra theo ngày và tháng âm lịch, kể cả tháng nhuận. Không có ngày kỵ trong ba bảng này không đồng nghĩa mọi việc đều tốt.</p>
+        <p className="day-caption">Ngày kỵ được tra theo ngày và tháng âm lịch, kể cả tháng nhuận. Không có ngày kỵ trong ba bảng này không đồng nghĩa mọi việc đều tốt. Các lưu ý này không tự thay đổi kết luận của bảng nên/kiêng khi chưa xác minh phạm vi áp dụng theo từng việc.</p>
       </Card>
       <Card id="truc-tu" title="Thập nhị trực & Nhị thập bát tú">
         <h3>Trực {day.truc.name}</h3><p>{day.truc.meaning}</p>
@@ -126,15 +126,9 @@ export default function AlmanacPage({ date, isToday = false }: { date: string; i
         <details className="day-filter-method"><summary>Bộ lọc xác định ngày phù hợp như thế nào?</summary><div id="cach-loc-ngay">
           <p>Tra công việc đúng nghĩa trong bảng nên làm và kiêng làm theo Can Chi ngày, tháng tiết khí. Riêng ngày giao tiết đổi tháng, tra cả hai khoảng và giữ nguyên những khác biệt.</p>
           <table><caption>Thuật ngữ dùng cho bộ lọc công việc</caption><thead><tr><th scope="col">Công việc</th><th scope="col">Mục tra trong nguồn</th></tr></thead><tbody>
-            <tr><th scope="row">Khai trương</th><td>Khai thị; không tự suy ra từ việc treo biển.</td></tr>
-            <tr><th scope="row">Cưới hỏi</th><td>Cưới gả; không gộp với đính hôn hoặc dạm hỏi.</td></tr>
-            <tr><th scope="row">Xuất hành</th><td>Xuất hành; không gộp với chuyển chỗ ở.</td></tr>
-            <tr><th scope="row">Động thổ</th><td>Động thổ xây dựng, đặt móng động thổ; không dùng mục đào huyệt.</td></tr>
-            <tr><th scope="row">Nhập trạch</th><td>Nhập trạch; không suy ra từ kê giường hoặc chuyển nhà.</td></tr>
-            <tr><th scope="row">Ký kết</th><td>Giao dịch, lập khế ước. Các mục liên quan có ý kiến trái nhau được ghi riêng.</td></tr>
-            <tr><th scope="row">Cầu tài</th><td>Cầu tài; không tự gộp với thu/nạp tài hoặc mở kho.</td></tr>
+            {SUPPORTED_ACTIVITIES.map(id=><tr key={id}><th scope="row">{ACTIVITY_RULES[id].label}</th><td>{ACTIVITY_RULES[id].codes.map(activityLabel).join(' / ')}</td></tr>)}
           </tbody></table>
-          <ul><li><b>Thuận theo bảng tra:</b> nguồn ghi nên làm, không có mục kiêng hoặc ngày kỵ dân gian; điều kiện phải đúng ở cả hai khoảng nếu đổi tháng tiết khí.</li><li><b>Nên kiêng theo bảng tra:</b> nguồn ghi kiêng, có lệnh hạn chế chung, hoặc ngày kỵ dân gian mà không có ý kiến thuận ngược lại.</li><li><b>Có ý kiến khác nhau:</b> mục nên/kiêng hoặc ngày kỵ dân gian trái nhau; hoặc nhận định thay đổi trước/sau giao tiết.</li><li><b>Chưa đủ dữ liệu:</b> bảng không ghi rõ công việc và không có điều hạn chế đang áp dụng.</li></ul><p>Cát tinh, hung tinh, hoàng/hắc đạo và các phép xuất hành được hiển thị để đối chiếu; không cộng trừ thành điểm số tự đặt. Chưa xét tuổi riêng và chưa xác minh theo một ấn bản cổ thư Việt Nam độc lập.</p>
+          <ul><li><b>Thuận theo bảng tra:</b> nguồn ghi nên làm, không có mục kiêng trái ngược trong cùng bảng; điều kiện phải đúng ở cả hai khoảng nếu đổi tháng tiết khí.</li><li><b>Nên kiêng theo bảng tra:</b> nguồn ghi kiêng hoặc có lệnh hạn chế chung mà không có ý kiến thuận ngược lại.</li><li><b>Có ý kiến khác nhau:</b> mục nên/kiêng trong bảng trái nhau; hoặc nhận định thay đổi trước/sau giao tiết.</li><li><b>Chưa đủ dữ liệu:</b> bảng không ghi rõ công việc và không có điều hạn chế đang áp dụng.</li></ul><p>24 công việc có mục tra thực tế trong bảng ngày được chia theo nhóm. Cưới gả, dạm hỏi và đính ước được xét riêng; giao dịch khác với lập khế ước; nhập trạch khác với chuyển chỗ ở. Mục Cầu tài cũ chưa có dữ liệu ngày riêng nên luôn ghi chưa đủ dữ liệu, kể cả khi gặp điều kiêng chung; không tự thay bằng Thu, nạp tài.</p><p>Tam Nương, Nguyệt Kỵ và Dương Công kỵ nhật được trình bày như lưu ý dân gian riêng. Chưa xác minh phạm vi kiêng theo từng việc nên không dùng để kết luận mọi việc đều xấu.</p><p><a href="https://github.com/OPN48/cnlunar" target="_blank" rel="noreferrer">cnlunar (MIT)</a> được dùng để đối chiếu nội bộ theo phiên bản cố định, chưa dùng để quyết định kết quả trên trang. Bộ này theo lịch Trung Quốc/Hồng Kông và có quy ước tháng khác; độ khớp giữa hai bộ không được coi là độ chính xác.</p><p>Cát tinh, hung tinh, hoàng/hắc đạo và các phép xuất hành được hiển thị để đối chiếu; không cộng trừ thành điểm số tự đặt. Chưa xét tuổi riêng và chưa xác minh theo một ấn bản cổ thư Việt Nam độc lập.</p>
         </div></details><p className="day-caption">Trang tham khảo về cấu trúc: <a href="https://lichngaytot.com/xem-ngay-tot-xau.html" target="_blank" rel="noreferrer">Lịch Ngày Tốt</a>. Các bảng nguồn khác nhau được trình bày riêng; website không lấy dữ liệu trực tiếp từ trang tham khảo khi bạn tra cứu.</p></div>
     </div></details></section>
     <section className="day-faq" aria-labelledby="day-faq-title"><h2 id="day-faq-title">Giải đáp khi xem ngày</h2>{FAQS.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>

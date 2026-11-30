@@ -7,21 +7,21 @@ const { vietnamLunar, solarTerm, sourcePeriods, sourceMonthAt } = require('../li
 const { LunarUtil, Solar } = require('lunar-typescript');
 const { STAR_NAMES, tabooDays, khongMinhDay } = require('../lib/almanac-rules.ts');
 const { formatVietnamDate, formatVietnamDateTime, dateFromVietnamFields } = require('../lib/almanac-date.ts');
-const { ACTIVITY_NAMES, assessActivities } = require('../lib/almanac-activities.ts');
+const { ACTIVITY_NAMES, ACTIVITY_RULES, SUPPORTED_ACTIVITIES, ACTIVITY_GROUPS, assessActivities } = require('../lib/almanac-activities.ts');
 const checks = [];
 function test(name, fn) { fn(); checks.push(name); console.log('PASS ' + name); }
 
 test('Kết luận nhanh phân biệt việc tốt, kiêng, trái chiều và thiếu dữ liệu, không cộng điểm',()=>{
   const {summarizeDay,activityVerdict}=require('../lib/almanac-verdict.ts');
-  const ids=Object.keys(require('../lib/almanac-activities.ts').ACTIVITY_RULES);
+  const ids=SUPPORTED_ACTIVITIES;
   const fixture=status=>Object.fromEntries(ids.map(id=>[id,{status,periods:[]}]));
   for(const status of ['recommended','avoid','mixed','unknown']){
-    const result=summarizeDay(fixture(status));assert.equal(result.status,status);assert.equal(result.groups[status].length,7);
+    const result=summarizeDay(fixture(status));assert.equal(result.status,status);assert.equal(result.groups[status].length,ids.length);
   }
   const input=fixture('unknown');input.xuatHanh.status='recommended';input.cuoiHoi.status='avoid';
-  const result=summarizeDay(input);assert.equal(result.status,'mixed');assert.deepEqual(result.groups.recommended,['xuatHanh']);assert.deepEqual(result.groups.avoid,['cuoiHoi']);assert.equal(result.groups.unknown.length,5);
+  const result=summarizeDay(input);assert.equal(result.status,'mixed');assert.deepEqual(result.groups.recommended,['xuatHanh']);assert.deepEqual(result.groups.avoid,['cuoiHoi']);assert.equal(result.groups.unknown.length,ids.length-2);
   assert.match(activityVerdict('xuatHanh','recommended').title,/Ngày tốt cho xuất hành/);
-  assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên kiêng cưới hỏi/);
+  assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên kiêng cưới gả/);
   assert.match(activityVerdict('khaiTruong','unknown').title,/Chưa rõ tốt xấu/);
   assert.match(activityVerdict('xuatHanh','mixed').description,/thay đổi trong ngày/);
 });
@@ -34,6 +34,33 @@ test('Ngày giờ hiển thị theo Việt Nam, giữ nguyên ngày ISO để t�
   for(const values of [['31','02','2026'],['29','02','2026'],['1','1','1899'],['1','13','2026'],['1x','2','2026']]) {
     assert.equal(dateFromVietnamFields(...values),null);
   }
+});
+
+test('24 công việc có dữ liệu thực, chia nhóm duy nhất; URL Cầu tài cũ vẫn đọc được mà không suy diễn',()=>{
+  const {parseActivity}=require('../lib/almanac-navigation.ts');
+  assert.equal(SUPPORTED_ACTIVITIES.length,24);
+  assert.deepEqual([...ACTIVITY_GROUPS.flatMap(g=>g.ids)].sort(),[...SUPPORTED_ACTIVITIES].sort());
+  for(const id of SUPPORTED_ACTIVITIES)assert.equal(parseActivity(id),id);
+  for(const id of ['constructor','__proto__','toString'])assert.equal(parseActivity(id),'all');
+  const supported=Object.fromEntries(SUPPORTED_ACTIVITIES.map(id=>[id,{yi:0,ji:0}]));
+  const pillars=Array.from({length:60},(_,i)=>LunarUtil.GAN[i%10+1]+LunarUtil.ZHI[i%12+1]);
+  for(const m of pillars)for(const d of pillars){
+    const yi=LunarUtil.getDayYi(m,d),ji=LunarUtil.getDayJi(m,d);
+    assert.ok(!yi.includes('求财')&&!ji.includes('求财'));
+    for(const id of SUPPORTED_ACTIVITIES){
+      if(ACTIVITY_RULES[id].codes.some(c=>yi.includes(c)))supported[id].yi++;
+      if(ACTIVITY_RULES[id].codes.some(c=>ji.includes(c)))supported[id].ji++;
+    }
+  }
+  for(const [id,coverage] of Object.entries(supported))assert.ok(coverage.yi>0&&coverage.ji>0,`${id} has real Yi and Ji evidence`);
+  const evaluate=(yi,ji=[])=>assessActivities([{from:'00:00:00',to:'24:00:00',month:'Canh Dần',yi,ji}],['Tam Nương']);
+  assert.equal(evaluate(['纳采']).damHoi.status,'recommended');assert.equal(evaluate(['纳采']).cuoiHoi.status,'unknown');
+  assert.equal(evaluate(['订盟']).dinhUoc.status,'recommended');assert.equal(evaluate(['安床']).nhapTrach.status,'unknown');
+  assert.equal(evaluate(['安床']).keGiuong.status,'recommended');assert.equal(evaluate(['移徙']).chuyenChoO.status,'recommended');
+  assert.equal(evaluate(['祭祀']).teLe.status,'recommended');assert.equal(evaluate([],['祭祀']).teLe.status,'avoid');
+  assert.equal(evaluate(['纳财']).napTai.status,'recommended');
+  for(const yi of [['诸事不宜'],['馀事勿取'],['求财'],['纳财']])assert.equal(evaluate(yi).cauTai.status,'unknown');
+  assert.equal(parseActivity('cauTai'),'cauTai');
 });
 
 test('Bảng công việc: giữ nghĩa chính xác, không suy đoán từ mục gần giống', () => {
@@ -53,8 +80,10 @@ test('Phân biệt thuận, kiêng, mâu thuẫn và thiếu dữ liệu; xử l
   assert.equal(evaluate(['嫁娶']).cuoiHoi.status,'recommended');
   assert.equal(evaluate([],['嫁娶']).cuoiHoi.status,'avoid');
   assert.equal(evaluate(['嫁娶'],['嫁娶']).cuoiHoi.status,'mixed');
-  assert.equal(evaluate(['嫁娶'],[],['Tam Nương']).cuoiHoi.status,'mixed');
-  assert.equal(evaluate(['交易'],['立券']).giaoDich.status,'mixed');
+  assert.equal(evaluate(['嫁娶'],[],['Tam Nương']).cuoiHoi.status,'recommended');
+  assert.match(evaluate(['嫁娶'],[],['Tam Nương']).cuoiHoi.cautions[0],/Tam Nương/);
+  assert.equal(evaluate(['交易'],['立券']).giaoDich.status,'recommended');
+  assert.equal(evaluate(['交易'],['立券']).lapKheUoc.status,'avoid');
   assert.equal(evaluate(['诸事不宜']).khaiTruong.status,'avoid');
   assert.equal(evaluate(['祭祀','馀事勿取']).khaiTruong.status,'avoid');
   assert.equal(evaluate(['开市','馀事勿取']).khaiTruong.status,'recommended');
@@ -165,14 +194,14 @@ test('Không có tên sao chưa Việt hóa; các bảng ngày kỵ và ngoại 
   assert.equal(khongMinhDay(30,2).name,'Thiên Thương'); assert.equal(khongMinhDay(30,3).name,'Thanh Long Túc');
   assert.equal(khongMinhDay(25,3).good,null);
 });
-test('Mỗi ngày đủ 6 giờ tốt và 6 giờ xấu, chu kỳ Can Chi hợp lệ, lọc không bỏ qua ngày kỵ', () => {
+test('Mỗi ngày đủ 6 giờ tốt và 6 giờ xấu, chu kỳ Can Chi hợp lệ và lưu ý ngày kỵ luôn được giữ', () => {
   for (const date of ['1900-01-01','2024-02-29','2025-07-25','2026-01-01','2026-02-17','2026-11-30','2100-12-31']) {
     const d = getAlmanacDay(date), hours = [...d.gioHoangDao,...d.gioHacDao];
     assert.equal(d.gioHoangDao.length,6,date); assert.equal(d.gioHacDao.length,6,date);
     assert.equal(new Set(hours.map(h=>h.branch)).size,12,date);
     assert.ok(hours.every(h=>h.canChi&&h.star!=='Hắc Đạo'&&h.timeRange));
     assert.ok(d.goodActivities.every(a=>!d.badActivities.includes(a)));
-    if(d.taboos.length)assert.ok(Object.values(d.suitableFor).every(v=>!v));
+    if(d.taboos.length)assert.ok(Object.values(d.assessments).every(a=>a.cautions.length>0));
     const order=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
     const branches=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
     for(const age of d.tuoiXung){const [s,b]=age.split(' ');assert.equal(order.indexOf(s)%2,branches.indexOf(b)%2);}

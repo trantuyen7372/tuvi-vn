@@ -1,0 +1,1277 @@
+{
+  "auditedOn": "2026-12-01",
+  "decision": "retain-current-source; cnlunar remains offline reference only",
+  "summary": {
+    "from": "2025-01-01",
+    "to": "2027-12-31",
+    "days": 1095,
+    "assessmentVersion": "yi-ji-6tail-1.8.6-v3-24works",
+    "referenceCommit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+    "meaning": "Source agreement only; neither source is ground truth. Native Chinese calendar is never substituted for Vietnam UTC+7. Statistics exclude incompatible contexts and jobs without faithful counterparts. Website folklore policy is reported separately from source-only comparisons.",
+    "referenceCodes": {
+      "damHoi": [
+        "纳采",
+        "纳采问名"
+      ],
+      "catNoc": [
+        "竖柱上梁"
+      ],
+      "chuyenChoO": [
+        "搬移"
+      ],
+      "lapKheUoc": [
+        "立券交易"
+      ],
+      "giaoDich": [
+        "立券交易"
+      ],
+      "nhamChuc": [
+        "上官",
+        "上官赴任"
+      ],
+      "donNha": [
+        "扫舍宇"
+      ]
+    },
+    "unavailableReference": [
+      "dongTho",
+      "dinhUoc",
+      "lapCua",
+      "lamBep",
+      "muaTaiSan",
+      "anViBanTho",
+      "catToc",
+      "cauTai"
+    ],
+    "modes": {
+      "8char": {
+        "comparableDates": 1059,
+        "excluded": {
+          "error": 0,
+          "lunarMismatch": 0,
+          "dayMismatch": 0,
+          "boundary": 36,
+          "monthMismatch": 0,
+          "ruleMonthMismatch": 0
+        },
+        "byActivity": {
+          "khaiTruong": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 563,
+            "different": 496,
+            "opposite": 77,
+            "unknownReference": 371
+          },
+          "cuoiHoi": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 493,
+            "different": 566,
+            "opposite": 180,
+            "unknownReference": 331
+          },
+          "xuatHanh": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 550,
+            "different": 509,
+            "opposite": 114,
+            "unknownReference": 291
+          },
+          "dongTho": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "nhapTrach": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 348,
+            "different": 711,
+            "opposite": 7,
+            "unknownReference": 886
+          },
+          "giaoDich": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 542,
+            "different": 517,
+            "opposite": 77,
+            "unknownReference": 343
+          },
+          "cauTai": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "damHoi": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 455,
+            "different": 604,
+            "opposite": 83,
+            "unknownReference": 285
+          },
+          "dinhUoc": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "suaNha": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 447,
+            "different": 612,
+            "opposite": 104,
+            "unknownReference": 374
+          },
+          "catNoc": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 450,
+            "different": 609,
+            "opposite": 84,
+            "unknownReference": 247
+          },
+          "chuyenChoO": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 514,
+            "different": 545,
+            "opposite": 100,
+            "unknownReference": 339
+          },
+          "keGiuong": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 443,
+            "different": 616,
+            "opposite": 118,
+            "unknownReference": 543
+          },
+          "lapCua": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "lamBep": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "lapKheUoc": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 548,
+            "different": 511,
+            "opposite": 70,
+            "unknownReference": 334
+          },
+          "napTai": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 442,
+            "different": 617,
+            "opposite": 82,
+            "unknownReference": 272
+          },
+          "muaTaiSan": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "teLe": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 566,
+            "different": 493,
+            "opposite": 130,
+            "unknownReference": 243
+          },
+          "cauPhuc": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 529,
+            "different": 530,
+            "opposite": 104,
+            "unknownReference": 285
+          },
+          "anViBanTho": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "nhapHoc": {
+            "mapping": "exact",
+            "compared": 1059,
+            "same": 626,
+            "different": 433,
+            "opposite": 21,
+            "unknownReference": 763
+          },
+          "nhamChuc": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 353,
+            "different": 706,
+            "opposite": 44,
+            "unknownReference": 269
+          },
+          "catToc": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "donNha": {
+            "mapping": "compound-or-alias",
+            "compared": 1059,
+            "same": 672,
+            "different": 387,
+            "opposite": 19,
+            "unknownReference": 702
+          }
+        }
+      },
+      "cnlunar": {
+        "comparableDates": 808,
+        "excluded": {
+          "error": 0,
+          "lunarMismatch": 0,
+          "dayMismatch": 0,
+          "boundary": 36,
+          "monthMismatch": 0,
+          "ruleMonthMismatch": 251
+        },
+        "byActivity": {
+          "khaiTruong": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 432,
+            "different": 376,
+            "opposite": 56,
+            "unknownReference": 296
+          },
+          "cuoiHoi": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 371,
+            "different": 437,
+            "opposite": 130,
+            "unknownReference": 259
+          },
+          "xuatHanh": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 413,
+            "different": 395,
+            "opposite": 89,
+            "unknownReference": 236
+          },
+          "dongTho": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "nhapTrach": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 263,
+            "different": 545,
+            "opposite": 5,
+            "unknownReference": 675
+          },
+          "giaoDich": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 414,
+            "different": 394,
+            "opposite": 56,
+            "unknownReference": 269
+          },
+          "cauTai": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "damHoi": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 357,
+            "different": 451,
+            "opposite": 68,
+            "unknownReference": 222
+          },
+          "dinhUoc": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "suaNha": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 342,
+            "different": 466,
+            "opposite": 81,
+            "unknownReference": 297
+          },
+          "catNoc": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 348,
+            "different": 460,
+            "opposite": 63,
+            "unknownReference": 197
+          },
+          "chuyenChoO": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 389,
+            "different": 419,
+            "opposite": 71,
+            "unknownReference": 270
+          },
+          "keGiuong": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 337,
+            "different": 471,
+            "opposite": 87,
+            "unknownReference": 425
+          },
+          "lapCua": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "lamBep": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "lapKheUoc": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 419,
+            "different": 389,
+            "opposite": 47,
+            "unknownReference": 262
+          },
+          "napTai": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 340,
+            "different": 468,
+            "opposite": 57,
+            "unknownReference": 209
+          },
+          "muaTaiSan": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "teLe": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 438,
+            "different": 370,
+            "opposite": 100,
+            "unknownReference": 187
+          },
+          "cauPhuc": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 409,
+            "different": 399,
+            "opposite": 78,
+            "unknownReference": 226
+          },
+          "anViBanTho": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "nhapHoc": {
+            "mapping": "exact",
+            "compared": 808,
+            "same": 475,
+            "different": 333,
+            "opposite": 13,
+            "unknownReference": 582
+          },
+          "nhamChuc": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 274,
+            "different": 534,
+            "opposite": 30,
+            "unknownReference": 218
+          },
+          "catToc": {
+            "mapping": "unavailable",
+            "compared": 0,
+            "same": 0,
+            "different": 0,
+            "opposite": 0,
+            "unknownReference": 0
+          },
+          "donNha": {
+            "mapping": "compound-or-alias",
+            "compared": 808,
+            "same": 512,
+            "different": 296,
+            "opposite": 12,
+            "unknownReference": 535
+          }
+        }
+      }
+    },
+    "coverage": {
+      "khaiTruong": {
+        "yi": 790,
+        "ji": 925
+      },
+      "cuoiHoi": {
+        "yi": 1225,
+        "ji": 1250
+      },
+      "xuatHanh": {
+        "yi": 1185,
+        "ji": 425
+      },
+      "dongTho": {
+        "yi": 1140,
+        "ji": 730
+      },
+      "nhapTrach": {
+        "yi": 925,
+        "ji": 1105
+      },
+      "giaoDich": {
+        "yi": 745,
+        "ji": 120
+      },
+      "cauTai": {
+        "yi": 0,
+        "ji": 0
+      },
+      "damHoi": {
+        "yi": 1000,
+        "ji": 105
+      },
+      "dinhUoc": {
+        "yi": 780,
+        "ji": 70
+      },
+      "suaNha": {
+        "yi": 865,
+        "ji": 140
+      },
+      "catNoc": {
+        "yi": 620,
+        "ji": 290
+      },
+      "chuyenChoO": {
+        "yi": 980,
+        "ji": 475
+      },
+      "keGiuong": {
+        "yi": 1070,
+        "ji": 405
+      },
+      "lapCua": {
+        "yi": 335,
+        "ji": 340
+      },
+      "lamBep": {
+        "yi": 295,
+        "ji": 845
+      },
+      "lapKheUoc": {
+        "yi": 775,
+        "ji": 60
+      },
+      "napTai": {
+        "yi": 525,
+        "ji": 35
+      },
+      "muaTaiSan": {
+        "yi": 80,
+        "ji": 160
+      },
+      "teLe": {
+        "yi": 2290,
+        "ji": 225
+      },
+      "cauPhuc": {
+        "yi": 1165,
+        "ji": 340
+      },
+      "anViBanTho": {
+        "yi": 290,
+        "ji": 20
+      },
+      "nhapHoc": {
+        "yi": 125,
+        "ji": 10
+      },
+      "nhamChuc": {
+        "yi": 85,
+        "ji": 70
+      },
+      "catToc": {
+        "yi": 310,
+        "ji": 90
+      },
+      "donNha": {
+        "yi": 330,
+        "ji": 5
+      }
+    }
+  },
+  "fixtures": {
+    "vietnam-offset": {
+      "from": "2030-02-01",
+      "to": "2030-02-05",
+      "days": 5,
+      "assessmentVersion": "yi-ji-6tail-1.8.6-v3-24works",
+      "referenceCommit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+      "modes": {
+        "8char": {
+          "comparableDates": 1,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 4,
+            "dayMismatch": 0,
+            "boundary": 0,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        },
+        "cnlunar": {
+          "comparableDates": 1,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 4,
+            "dayMismatch": 0,
+            "boundary": 0,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        }
+      }
+    },
+    "solar-boundary": {
+      "from": "2026-12-06",
+      "to": "2026-12-08",
+      "days": 3,
+      "assessmentVersion": "yi-ji-6tail-1.8.6-v3-24works",
+      "referenceCommit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+      "modes": {
+        "8char": {
+          "comparableDates": 2,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 1,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        },
+        "cnlunar": {
+          "comparableDates": 1,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 1,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 1
+          }
+        }
+      }
+    },
+    "leap-month": {
+      "from": "2025-07-20",
+      "to": "2025-08-25",
+      "days": 37,
+      "assessmentVersion": "yi-ji-6tail-1.8.6-v3-24works",
+      "referenceCommit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+      "modes": {
+        "8char": {
+          "comparableDates": 36,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 1,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        },
+        "cnlunar": {
+          "comparableDates": 21,
+          "excluded": {
+            "error": 0,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 1,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 15
+          }
+        }
+      }
+    },
+    "upper-bound": {
+      "from": "2100-12-28",
+      "to": "2100-12-31",
+      "days": 4,
+      "assessmentVersion": "yi-ji-6tail-1.8.6-v3-24works",
+      "referenceCommit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+      "modes": {
+        "8char": {
+          "comparableDates": 0,
+          "excluded": {
+            "error": 4,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 0,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        },
+        "cnlunar": {
+          "comparableDates": 0,
+          "excluded": {
+            "error": 4,
+            "lunarMismatch": 0,
+            "dayMismatch": 0,
+            "boundary": 0,
+            "monthMismatch": 0,
+            "ruleMonthMismatch": 0
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "date": "2025-01-16",
+      "vietnamLunar": [
+        2024,
+        12,
+        17,
+        false
+      ],
+      "sourceMonth": "丁丑",
+      "dayPillar": "乙酉",
+      "boundary": null,
+      "taboos": [],
+      "modes": {
+        "8char": {
+          "excludedReason": null,
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              17,
+              false
+            ],
+            "dayPillar": "乙酉",
+            "monthPillar": "丁丑",
+            "ruleMonthBranch": "丑",
+            "yi": [
+              "上册",
+              "上官",
+              "上表章",
+              "临政",
+              "举正直",
+              "入学",
+              "出行",
+              "剃头",
+              "安葬",
+              "宣政事",
+              "开仓",
+              "开市",
+              "恤孤茕",
+              "扫舍宇",
+              "招贤",
+              "整容",
+              "整手足甲",
+              "施恩",
+              "求医疗病",
+              "求嗣",
+              "沐浴",
+              "牧养",
+              "祈福",
+              "祭祀",
+              "竖柱上梁",
+              "纳财",
+              "经络",
+              "裁制",
+              "覃恩",
+              "解除",
+              "进人口",
+              "酝酿",
+              "雪冤",
+              "颁诏"
+            ],
+            "ji": [
+              "修置产室",
+              "修饰垣墙",
+              "取鱼",
+              "宴会",
+              "平治道涂",
+              "开渠",
+              "畋猎",
+              "破屋坏垣",
+              "穿井",
+              "苫盖",
+              "补垣"
+            ],
+            "level": -1,
+            "policy": "从宜亦从忌"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "recommended"
+            },
+            "cuoiHoi": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "unknown"
+            },
+            "xuatHanh": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "recommended"
+            }
+          }
+        },
+        "cnlunar": {
+          "excludedReason": null,
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              17,
+              false
+            ],
+            "dayPillar": "乙酉",
+            "monthPillar": "丁丑",
+            "ruleMonthBranch": "丑",
+            "yi": [
+              "上册",
+              "上官",
+              "上表章",
+              "临政",
+              "举正直",
+              "入学",
+              "出行",
+              "剃头",
+              "安葬",
+              "宣政事",
+              "开仓",
+              "开市",
+              "恤孤茕",
+              "扫舍宇",
+              "招贤",
+              "整容",
+              "整手足甲",
+              "施恩",
+              "求医疗病",
+              "求嗣",
+              "沐浴",
+              "牧养",
+              "祈福",
+              "祭祀",
+              "竖柱上梁",
+              "纳财",
+              "经络",
+              "裁制",
+              "覃恩",
+              "解除",
+              "进人口",
+              "酝酿",
+              "雪冤",
+              "颁诏"
+            ],
+            "ji": [
+              "修置产室",
+              "修饰垣墙",
+              "取鱼",
+              "宴会",
+              "平治道涂",
+              "开渠",
+              "畋猎",
+              "破屋坏垣",
+              "穿井",
+              "苫盖",
+              "补垣"
+            ],
+            "level": -1,
+            "policy": "从宜亦从忌"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "recommended"
+            },
+            "cuoiHoi": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "unknown"
+            },
+            "xuatHanh": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "recommended"
+            }
+          }
+        }
+      }
+    },
+    {
+      "date": "2025-01-06",
+      "vietnamLunar": [
+        2024,
+        12,
+        7,
+        false
+      ],
+      "sourceMonth": "丁丑",
+      "dayPillar": "乙亥",
+      "boundary": null,
+      "taboos": [
+        "Tam Nương"
+      ],
+      "modes": {
+        "8char": {
+          "excludedReason": null,
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              7,
+              false
+            ],
+            "dayPillar": "乙亥",
+            "monthPillar": "丁丑",
+            "ruleMonthBranch": "丑",
+            "yi": [
+              "上册",
+              "上官",
+              "上表章",
+              "临政",
+              "修仓库",
+              "修宫室",
+              "修置产室",
+              "修造",
+              "入学",
+              "出师",
+              "出行",
+              "安抚边境",
+              "安碓硙",
+              "宴会",
+              "庆赐",
+              "开仓",
+              "开市",
+              "开渠",
+              "恤孤茕",
+              "搬移",
+              "栽种",
+              "求医疗病",
+              "求嗣",
+              "沐浴",
+              "牧养",
+              "祈福",
+              "祭祀",
+              "穿井",
+              "竖柱上梁",
+              "纳畜",
+              "纳财",
+              "纳采",
+              "结婚姻",
+              "缮城郭",
+              "营建",
+              "裁制",
+              "覃恩",
+              "解除",
+              "选将",
+              "雪冤"
+            ],
+            "ji": [
+              "伐木",
+              "修饰垣墙",
+              "冠带",
+              "剃头",
+              "取鱼",
+              "启攒",
+              "塞穴",
+              "嫁娶",
+              "布政事",
+              "平治道涂",
+              "整容",
+              "整手足甲",
+              "畋猎",
+              "破土",
+              "破屋坏垣",
+              "筑堤防",
+              "补垣",
+              "远回",
+              "鼓铸"
+            ],
+            "level": 2,
+            "policy": "从宜不从忌"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "recommended"
+            },
+            "cuoiHoi": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "avoid"
+            },
+            "xuatHanh": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "recommended"
+            }
+          }
+        },
+        "cnlunar": {
+          "excludedReason": null,
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              7,
+              false
+            ],
+            "dayPillar": "乙亥",
+            "monthPillar": "丁丑",
+            "ruleMonthBranch": "丑",
+            "yi": [
+              "上册",
+              "上官",
+              "上表章",
+              "临政",
+              "修仓库",
+              "修宫室",
+              "修置产室",
+              "修造",
+              "入学",
+              "出师",
+              "出行",
+              "安抚边境",
+              "安碓硙",
+              "宴会",
+              "庆赐",
+              "开仓",
+              "开市",
+              "开渠",
+              "恤孤茕",
+              "搬移",
+              "栽种",
+              "求医疗病",
+              "求嗣",
+              "沐浴",
+              "牧养",
+              "祈福",
+              "祭祀",
+              "穿井",
+              "竖柱上梁",
+              "纳畜",
+              "纳财",
+              "纳采",
+              "结婚姻",
+              "缮城郭",
+              "营建",
+              "裁制",
+              "覃恩",
+              "解除",
+              "选将",
+              "雪冤"
+            ],
+            "ji": [
+              "伐木",
+              "修饰垣墙",
+              "冠带",
+              "剃头",
+              "取鱼",
+              "启攒",
+              "塞穴",
+              "嫁娶",
+              "布政事",
+              "平治道涂",
+              "整容",
+              "整手足甲",
+              "畋猎",
+              "破土",
+              "破屋坏垣",
+              "筑堤防",
+              "补垣",
+              "远回",
+              "鼓铸"
+            ],
+            "level": 2,
+            "policy": "从宜不从忌"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "recommended"
+            },
+            "cuoiHoi": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "avoid"
+            },
+            "xuatHanh": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "recommended"
+            }
+          }
+        }
+      }
+    },
+    {
+      "date": "2025-01-02",
+      "vietnamLunar": [
+        2024,
+        12,
+        3,
+        false
+      ],
+      "sourceMonth": "丙子",
+      "dayPillar": "辛未",
+      "boundary": null,
+      "taboos": [
+        "Tam Nương"
+      ],
+      "modes": {
+        "8char": {
+          "excludedReason": null,
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              3,
+              false
+            ],
+            "dayPillar": "辛未",
+            "monthPillar": "丙子",
+            "ruleMonthBranch": "子",
+            "yi": [
+              "伐木",
+              "畋猎"
+            ],
+            "ji": [
+              "上册",
+              "上官",
+              "上表章",
+              "临政",
+              "举正直",
+              "修仓库",
+              "修宫室",
+              "修置产室",
+              "修造",
+              "修饰垣墙",
+              "冠带",
+              "出师",
+              "出行",
+              "剃头",
+              "启攒",
+              "塞穴",
+              "嫁娶",
+              "安床",
+              "安抚边境",
+              "安碓硙",
+              "安葬",
+              "宣政事",
+              "宴会",
+              "布政事",
+              "平治道涂",
+              "庆赐",
+              "开仓",
+              "开市",
+              "开渠",
+              "招贤",
+              "搬移",
+              "整容",
+              "整手足甲",
+              "施恩",
+              "栽种",
+              "求医疗病",
+              "求嗣",
+              "牧养",
+              "破土",
+              "破屋坏垣",
+              "祈福",
+              "穿井",
+              "立券交易",
+              "竖柱上梁",
+              "筑堤防",
+              "纳畜",
+              "纳财",
+              "纳采",
+              "经络",
+              "结婚姻",
+              "缮城郭",
+              "营建",
+              "补垣",
+              "裁制",
+              "解除",
+              "进人口",
+              "选将",
+              "酝酿",
+              "颁诏",
+              "鼓铸"
+            ],
+            "level": 3,
+            "policy": "从忌不从宜"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "avoid"
+            },
+            "cuoiHoi": {
+              "website": "unknown",
+              "sourceOnly": "unknown",
+              "reference": "avoid"
+            },
+            "xuatHanh": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "avoid"
+            }
+          }
+        },
+        "cnlunar": {
+          "excludedReason": "ruleMonthMismatch",
+          "reference": {
+            "lunar": [
+              2024,
+              12,
+              3,
+              false
+            ],
+            "dayPillar": "辛未",
+            "monthPillar": "丙子",
+            "ruleMonthBranch": "丑",
+            "yi": [
+              "破屋坏垣",
+              "解除"
+            ],
+            "ji": [
+              "上册",
+              "上表章",
+              "伐木",
+              "修仓库",
+              "修置产室",
+              "修饰垣墙",
+              "冠带",
+              "出师",
+              "剃头",
+              "启攒",
+              "塞穴",
+              "嫁娶",
+              "安抚边境",
+              "安碓硙",
+              "安葬",
+              "宣政事",
+              "布政事",
+              "开渠",
+              "招贤",
+              "整容",
+              "整手足甲",
+              "穿井",
+              "筑堤防",
+              "纳畜",
+              "营建",
+              "补垣",
+              "选将",
+              "颁诏",
+              "鼓铸"
+            ],
+            "level": -1,
+            "policy": "从宜亦从忌"
+          },
+          "activities": {
+            "khaiTruong": {
+              "website": "avoid",
+              "sourceOnly": "avoid",
+              "reference": "unknown"
+            },
+            "cuoiHoi": {
+              "website": "unknown",
+              "sourceOnly": "unknown",
+              "reference": "avoid"
+            },
+            "xuatHanh": {
+              "website": "recommended",
+              "sourceOnly": "recommended",
+              "reference": "unknown"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

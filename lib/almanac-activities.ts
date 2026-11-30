@@ -19,15 +19,46 @@ export function activityLabel(code: string): string {
 
 export const ACTIVITY_RULES = {
   khaiTruong: { label: 'Khai trương', codes: ['开市'] },
-  cuoiHoi: { label: 'Cưới hỏi', codes: ['嫁娶'] },
+  cuoiHoi: { label: 'Cưới gả', codes: ['嫁娶'] },
   xuatHanh: { label: 'Xuất hành', codes: ['出行'] },
   dongTho: { label: 'Động thổ xây dựng', codes: ['动土', '起基动土'] },
   nhapTrach: { label: 'Nhập trạch', codes: ['入宅'] },
-  giaoDich: { label: 'Giao dịch, lập khế ước', codes: ['交易', '立券', '立券交易'] },
+  giaoDich: { label: 'Giao dịch', codes: ['交易', '立券交易'] },
   cauTai: { label: 'Cầu tài', codes: ['求财'] },
+  damHoi: { label: 'Dạm hỏi', codes: ['纳采'] },
+  dinhUoc: { label: 'Đính ước', codes: ['订盟'] },
+  suaNha: { label: 'Tu sửa nhà', codes: ['修造'] },
+  catNoc: { label: 'Cất nóc, gác đòn dông', codes: ['上梁'] },
+  chuyenChoO: { label: 'Chuyển chỗ ở', codes: ['移徙'] },
+  keGiuong: { label: 'Kê giường', codes: ['安床'] },
+  lapCua: { label: 'Lắp cửa', codes: ['安门'] },
+  lamBep: { label: 'Làm bếp', codes: ['作灶'] },
+  lapKheUoc: { label: 'Lập khế ước', codes: ['立券', '立券交易'] },
+  napTai: { label: 'Thu, nạp tài', codes: ['纳财'] },
+  muaTaiSan: { label: 'Mua tài sản', codes: ['置产'] },
+  teLe: { label: 'Tế lễ', codes: ['祭祀'] },
+  cauPhuc: { label: 'Cầu phúc', codes: ['祈福'] },
+  anViBanTho: { label: 'An vị bàn thờ', codes: ['安香'] },
+  nhapHoc: { label: 'Nhập học', codes: ['入学'] },
+  nhamChuc: { label: 'Nhậm chức', codes: ['赴任'] },
+  catToc: { label: 'Cắt tóc', codes: ['理发'] },
+  donNha: { label: 'Quét dọn nhà', codes: ['扫舍'] },
 } satisfies Record<string, { label: string; codes: string[] }>;
 
 export type ActivityId = keyof typeof ACTIVITY_RULES;
+// Keep the old cauTai ID readable for saved dates and shared URLs. Its code has
+// ZERO occurrences in the pinned day tables: do not manufacture a verdict.
+export const SUPPORTED_ACTIVITIES = (Object.keys(ACTIVITY_RULES) as ActivityId[]).filter(id => id !== 'cauTai');
+export const ACTIVITY_GROUPS: {label:string; ids:ActivityId[]}[] = [
+  {label:'Cưới hỏi',ids:['cuoiHoi','damHoi','dinhUoc']},
+  {label:'Nhà cửa',ids:['dongTho','suaNha','catNoc','nhapTrach','chuyenChoO','keGiuong','lapCua','lamBep']},
+  {label:'Kinh doanh',ids:['khaiTruong','giaoDich','lapKheUoc','napTai','muaTaiSan']},
+  {label:'Lễ nghi & sinh hoạt',ids:['teLe','cauPhuc','anViBanTho','nhapHoc','nhamChuc','catToc','donNha']},
+  {label:'Đi lại',ids:['xuatHanh']},
+];
+export function folkloreCautions(taboos:string[]):string[] {
+  return taboos.length ? [`Ngày trùng ${taboos.join(', ')} theo bảng dân gian. Đây là lưu ý riêng; chưa xác minh phạm vi kiêng theo từng công việc nên không tự đổi kết luận của bảng nên/kiêng.`] : [];
+}
 export type AssessmentStatus = 'recommended' | 'avoid' | 'mixed' | 'unknown';
 export const ASSESSMENT_LABELS: Record<AssessmentStatus, string> = {
   recommended: 'Thuận theo bảng tra', avoid: 'Nên kiêng theo bảng tra',
@@ -40,9 +71,12 @@ export interface ActivityPeriod {
 export interface ActivityAssessment {
   status: AssessmentStatus;
   periods: { from: string; to: string; month: string; status: AssessmentStatus; reasons: string[] }[];
+  cautions?: string[];
 }
 
-function assessPeriod(period: ActivityPeriod, activity: ActivityId, taboos: string[]) {
+function assessPeriod(period: ActivityPeriod, activity: ActivityId) {
+  if(activity === 'cauTai')return {from:period.from,to:period.to,month:period.month,status:'unknown' as const,
+    reasons:['Bảng ngày lunar-typescript 1.8.6 không có dữ liệu riêng cho Cầu tài. Không suy ra từ Thu, nạp tài, khai trương hoặc điều kiêng chung. Hãy chọn đúng công việc cần tra.']};
   const codes: string[] = ACTIVITY_RULES[activity].codes;
   const positives = period.yi.filter(c => codes.includes(c));
   const negatives = period.ji.filter(c => codes.includes(c));
@@ -54,8 +88,7 @@ function assessPeriod(period: ActivityPeriod, activity: ActivityId, taboos: stri
   const otherForbidden = allCodes.includes('馀事勿取') && positives.length === 0;
   if (allForbidden) reasons.push('Nguồn ghi không nên khởi sự các việc.');
   if (otherForbidden) reasons.push('Nguồn chỉ cho phép các việc đã liệt kê; công việc này không được ghi trong nhóm nên làm.');
-  if (taboos.length) reasons.push(`Bảng ngày kỵ dân gian ghi: ${taboos.join(', ')}.`);
-  const negative = negatives.length > 0 || allForbidden || otherForbidden || taboos.length > 0;
+  const negative = negatives.length > 0 || allForbidden || otherForbidden;
   const status: AssessmentStatus = positives.length ? (negative ? 'mixed' : 'recommended') : negative ? 'avoid' : 'unknown';
   if (status === 'unknown') reasons.push('Nguồn không ghi rõ nên hay kiêng công việc này; không suy diễn từ tên trực hoặc số lượng sao.');
   return { from: period.from, to: period.to, month: period.month, status, reasons };
@@ -64,8 +97,8 @@ function assessPeriod(period: ActivityPeriod, activity: ActivityId, taboos: stri
 export function assessActivities(periods: ActivityPeriod[], taboos: string[]): Record<ActivityId, ActivityAssessment> {
   if (!periods.length) throw new RangeError('Cần ít nhất một khoảng tra cứu');
   return Object.fromEntries((Object.keys(ACTIVITY_RULES) as ActivityId[]).map(activity => {
-    const results = periods.map(period => assessPeriod(period, activity, taboos));
+    const results = periods.map(period => assessPeriod(period, activity));
     const status: AssessmentStatus = results.every(p => p.status === results[0].status) ? results[0].status : 'mixed';
-    return [activity, { status, periods: results }];
+    return [activity, { status, periods: results, cautions: folkloreCautions(taboos) }];
   })) as Record<ActivityId, ActivityAssessment>;
 }

@@ -3,15 +3,10 @@
 import Link from 'next/link';
 import { VERDICT_STATUS } from '@/lib/almanac-verdict';
 import type { AlmanacDay } from '@/lib/almanac';
-import { ASSESSMENT_LABELS, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
+import { ACTIVITY_RULES, ASSESSMENT_LABELS, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
 import { almanacHref, type ActivityFilter } from '@/lib/almanac-navigation';
 
 export type CalendarDay = Pick<AlmanacDay, 'solarDate' | 'solarDay' | 'lunarDay' | 'lunarMonth' | 'isLeapMonth' | 'isHoangDao'> & { statuses: Record<ActivityId, AssessmentStatus> };
-const ACTIVITIES = [
-  ['all', 'Tất cả ngày'], ['khaiTruong', 'Khai trương'], ['cuoiHoi', 'Cưới hỏi'],
-  ['xuatHanh', 'Xuất hành'], ['dongTho', 'Động thổ'], ['nhapTrach', 'Nhập trạch'],
-  ['giaoDich', 'Ký kết'], ['cauTai', 'Cầu tài'],
-] as const;
 
 export default function AlmanacCalendar({ days, selectedDate, today, previousMonth, nextMonth, filter }: {
   days: CalendarDay[]; selectedDate: string; today: string; previousMonth: string | null; nextMonth: string | null;
@@ -27,7 +22,7 @@ export default function AlmanacCalendar({ days, selectedDate, today, previousMon
         {nextMonth ? <Link prefetch={false} href={almanacHref(nextMonth,filter,'lich-thang')} aria-label="Tháng sau">›</Link> : <span aria-hidden="true">›</span>}
       </div>
     </div>
-    <p className="month-active-filter">{filter === 'all' ? 'Lịch âm dương trong tháng' : `Đang xem: ${ACTIVITIES.find(a=>a[0]===filter)?.[1]}`}<a href="#ket-luan-ngay">{filter === 'all' ? 'Chọn công việc' : 'Đổi công việc'}</a></p>
+    <p className="month-active-filter">{filter === 'all' ? 'Lịch âm dương trong tháng' : `Đang xem: ${ACTIVITY_RULES[filter].label}`}<a href="#ket-luan-ngay">{filter === 'all' ? 'Chọn công việc' : 'Đổi công việc'}</a></p>
     <div className="month-week" aria-hidden="true">{['T2','T3','T4','T5','T6','T7','CN'].map(d => <span key={d}>{d}</span>)}</div>
     <div className="month-days">
       {Array.from({length: padding}, (_,i) => <span key={`empty-${i}`} />)}

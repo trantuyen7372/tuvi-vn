@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/OPN48/cnlunar",
+  "commit": "3f674fe0f458b480c79eaaf5464f43f4bc815a91",
+  "upstreamCommittedAt": "2026-10-09T09:21:41Z",
+  "retrievedOn": "2026-12-01",
+  "license": "MIT",
+  "purpose": "Offline comparison only; never imported by the website runtime.",
+  "sha256": {
+    "LICENSE": "8bc77e1f9ab5c48cfc9e532b5eb30ff02c67cdc14af27b88b9c1ae815f1364bc",
+    "pyproject.toml": "bb38894100efd4a4ee79bafee4fbafb8d91398dcf3d7bf77c6d648c86d109f76",
+    "cnlunar/__init__.py": "3f04b228907514f4337e9fad0a93e80bcf7bc27b52c7f42e0cc9d6064a294685",
+    "cnlunar/config.py": "aa804333238a07633057f614ae611798cc64da4621549940bb0d2025c2ab478a",
+    "cnlunar/holidays.py": "092bfa2afb155f0857a093ec1d7836a0694e56b5fca66bae681495696a675f97",
+    "cnlunar/lunar.py": "0c0280db62436b6d1ada65d129560429f84b1b1dbe607e583ca767cb5dc7d574",
+    "cnlunar/solar24.py": "a284dbe276637fb27d93f12c608c234b516cd4fbb1201fa2415df27a49886bf1",
+    "cnlunar/tools.py": "2f99d0d77a2365b23021c5adf56354ed4a233df7e1856244aff2ee592e091b6a"
+  }
+}

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import AlmanacReport from './AlmanacReport';
 import AlmanacAlternatives from './AlmanacAlternatives';
 import AlmanacCalendarExport from './AlmanacCalendarExport';
+import AlmanacActivityOptions from './AlmanacActivityOptions';
+import AlmanacCautions from './AlmanacCautions';
 import type {AlternativeDays} from '@/lib/almanac-planner';
 import { ACTIVITY_RULES, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
 import { activityVerdict, summarizeDay, VERDICT_STATUS } from '@/lib/almanac-verdict';
@@ -21,8 +23,9 @@ export default function AlmanacVerdict({date,activity,assessments,onActivityChan
     <p className="day-verdict-eyebrow">KẾT LUẬN NHANH · {formatVietnamDate(date)}</p>
     <div className="day-verdict-answer" aria-live="polite" aria-atomic="true"><span className="day-verdict-symbol" aria-hidden="true">{verdict.symbol}</span><div><h2 id="day-verdict-title">{verdict.title}</h2><p>{verdict.description}</p></div></div>
     <div className="day-activity-select"><label htmlFor="day-activity">Việc cần xem</label><select id="day-activity" value={activity} onChange={e=>onActivityChange(e.target.value)}>
-      <option value="all">Tổng quan các công việc</option>{(Object.keys(ACTIVITY_RULES) as ActivityId[]).map(id=><option value={id} key={id}>{ACTIVITY_RULES[id].label}</option>)}
+      <option value="all">Tổng quan các công việc</option><AlmanacActivityOptions value={activity}/>
     </select></div>
+    <AlmanacCautions cautions={(selected||assessments.xuatHanh).cautions}/>
     {selected&&activity!=='all'?<>
       {reasons.length>0&&<div className="day-verdict-why"><h3>Vì sao?</h3><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>}
       {selected.periods.length>1&&<div className="day-verdict-periods"><h3>Kết quả theo từng khoảng giờ Việt Nam</h3>{selected.periods.map(p=><p key={p.from} className={`is-${p.status}`}><b>{p.from}–{p.to}</b><span>{VERDICT_STATUS[p.status].symbol} {VERDICT_STATUS[p.status].label}</span></p>)}</div>}

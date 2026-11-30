@@ -410,3 +410,12 @@
   .day-alternatives .day-alternative-list a { display:grid; grid-template-columns:1fr auto; gap:3px 10px; padding:10px 12px; }
   .day-alternative-list small { grid-column:1/-1; margin-top:3px; }
 }
+.day-folklore-note{margin:1rem 0;padding:.85rem 1rem;border-left:3px solid #ad7829;background:#fff8eb;border-radius:.35rem;color:#654614;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+.day-folklore-note p{margin:.25rem 0 0}
+.day-work-group{border-top:1px solid #e2e7e3}
+.day-work-group>summary{display:flex;align-items:center;gap:.75rem;cursor:pointer;list-style:none;padding:1rem 0;font-size:1rem}
+.day-work-group>summary::-webkit-details-marker{display:none}
+.day-work-group>summary span{margin-left:auto;font-size:.875rem;color:#52655b}
+.day-work-group>summary i{font-style:normal;color:#52655b}
+.day-work-group[open]>summary i{transform:rotate(45deg)}
+.day-work-group>summary:focus-visible{outline:2px solid #2c6855;outline-offset:3px}

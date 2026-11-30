@@ -381,15 +381,7 @@ export interface AlmanacDay {
   sourceMonth: string;
   monthBoundary: { at: string; before: string; after: string } | null;
   assessmentVersion: string;
-  suitableFor: {
-    khaiTruong: boolean;
-    cuoiHoi: boolean;
-    xuatHanh: boolean;
-    dongTho: boolean;
-    nhapTrach: boolean;
-    giaoDich: boolean;
-    cauTai: boolean;
-  };
+  suitableFor: Record<ActivityId, boolean>;
 }
 
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
