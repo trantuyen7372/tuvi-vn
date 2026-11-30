@@ -40,6 +40,7 @@ pass('Mỗi trang có đúng một H1, dữ liệu Website/breadcrumb hợp lệ
 pass('Sitemap dùng tên miền xuất bản và không chứa URL riêng tư');
 pass('6 bài hướng dẫn có Article, mục lục và nguồn; 14 trang sao có ví dụ và liên kết cổ thư');
 const publicPaths=new Set(pages.keys()),edges=new Map();
+const datePages = new Map();
 for(const [path,html] of pages){
   const targets=new Set();
   for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
@@ -47,6 +48,18 @@ for(const [path,html] of pages){
     if(!href.startsWith('/')&&!href.startsWith('#'))continue;
     const target=new URL(href,origin+path);
     if(/^\/(api|la-so|tai-khoan|luan-giai|don-hang|quan-tri|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau|xac-minh-email)(\/|$)/.test(target.pathname))continue;
+    // Calendar dates outside the rolling sitemap are valid public pages.
+    if(/^\/xem-ngay\/\d{4}-\d{2}-\d{2}$/.test(target.pathname)&&!publicPaths.has(target.pathname)){
+      if(!datePages.has(target.pathname)){
+        const response=await fetch(base+target.pathname),dateHTML=await response.text();
+        assert.equal(response.status,200,target.pathname);
+        const canonical=(dateHTML.match(/<link\b[^>]*>/g)||[]).find(tag=>attr(tag,'rel')==='canonical');
+        assert.equal(attr(canonical,'href'),origin+target.pathname);
+        datePages.set(target.pathname,dateHTML);
+      }
+      if(target.hash)assert.ok(datePages.get(target.pathname).includes(`id="${decodeURIComponent(target.hash.slice(1))}"`),target.href);
+      continue;
+    }
     assert.ok(publicPaths.has(target.pathname),`Liên kết công khai không có trong sitemap: ${path} → ${href}`);
     targets.add(target.pathname);
     if(target.hash){

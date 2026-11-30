@@ -1,0 +1,142 @@
+import type { ReactNode } from 'react';
+import { getAlmanacDay, getAlmanacMonth, vietnamToday, shiftDate, isAlmanacDate } from '@/lib/almanac';
+import { publicMetadata } from '@/lib/seo';
+import Breadcrumbs from './Breadcrumbs';
+import StructuredData from './StructuredData';
+import AlmanacWorkspace from './AlmanacWorkspace';
+import AlmanacTodayRefresh from './AlmanacTodayRefresh';
+import { formatVietnamDate, formatVietnamDateTime } from '@/lib/almanac-date';
+import { activityLabel, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
+
+export function almanacMetadata(date: string, isToday = false) {
+  const day = getAlmanacDay(date), label = formatVietnamDate(date);
+  return publicMetadata(isToday ? '/xem-ngay' : `/xem-ngay/${date}`,
+    `Xem ngày tốt xấu ${isToday ? 'hôm nay' : 'ngày'} ${label} – Lịch âm ${day.lunarText}`,
+    `${isToday ? 'Lịch hôm nay' : 'Tra cứu ngày'} ${label}, ${day.lunarFullText.toLowerCase()}: Can Chi, giờ hoàng đạo, tiết khí, trực, sao, tuổi xung và hướng xuất hành theo lịch Việt Nam.`);
+}
+
+const FAQS = [
+  ['Ngày hoàng đạo có tốt cho mọi công việc không?', 'Hoàng đạo là một yếu tố theo quan niệm truyền thống. Việc chọn ngày còn xét trực, sao, ngày kỵ và công việc cụ thể; các hệ thống có thể cho nhận định khác nhau.'],
+  ['Tại sao có thể khác với lịch trên website khác?', 'Lịch Việt Nam dùng UTC+7. Ngoài khác biệt múi giờ, các bảng xem ngày có thể dùng tháng âm hoặc tháng tiết khí và những quy ước khác nhau. Phần nguồn giải thích quy ước của trang này.'],
+  ['Giờ Tý 23:00–01:00 được hiểu thế nào?', 'Giờ Tý gồm hai phần nằm ở hai ngày dương. Bảng của một ngày ghi đoạn 00:00–01:00 và 23:00–24:00 thuộc ngày đang xem, với Can Chi giờ tính theo Can ngày đó.'],
+  ['Bộ lọc công việc đã xét tuổi của tôi chưa?', 'Chưa. Bộ lọc tra công việc trong bảng nên/kiêng theo Can Chi ngày và tháng tiết khí, đối chiếu thêm ngày kỵ dân gian. Những ý kiến khác nhau hoặc chưa ghi rõ được hiển thị riêng. Tuổi xung, trực và sao được trình bày để đối chiếu, không tự cộng thành điểm tốt/xấu.'],
+];
+
+function Card({ id, title, children, className = '' }: { id: string; title: string; children: ReactNode; className?: string }) {
+  return <section className={`day-card day-detail-card ${className}`} aria-labelledby={`${id}-title`}>
+    <details className="day-disclosure"><summary><h2 id={`${id}-title`}>{title}</h2><span aria-hidden="true">+</span></summary><div className="day-disclosure-content" id={id}>{children}</div></details>
+  </section>;
+}
+
+export default function AlmanacPage({ date, isToday = false }: { date: string; isToday?: boolean }) {
+  const day = getAlmanacDay(date), today = vietnamToday();
+  const label = formatVietnamDate(date);
+  const first = `${date.slice(0, 7)}-01`;
+  const previousMonth = shiftDate(first, -1).slice(0,7) + '-01';
+  const nextMonth = shiftDate(first, 32).slice(0,7) + '-01';
+  const days = getAlmanacMonth(day.solarYear, day.solarMonth).map(d => ({
+    solarDate: d.solarDate, solarDay: d.solarDay, lunarDay: d.lunarDay, lunarMonth: d.lunarMonth,
+    isLeapMonth: d.isLeapMonth, isHoangDao: d.isHoangDao,
+    statuses: Object.fromEntries(Object.entries(d.assessments).map(([key,value]) => [key,value.status])) as Record<ActivityId, AssessmentStatus>,
+  }));
+  const allHours = [...day.gioHoangDao, ...day.gioHacDao].sort((a,b) => {
+    const names = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+    return names.indexOf(a.branch) - names.indexOf(b.branch);
+  });
+  return <main className="almanac-page site-container">
+    <AlmanacTodayRefresh today={today} />
+    <Breadcrumbs items={[{name:'Trang chủ',path:'/'},{name:'Xem ngày',path:'/xem-ngay'}, ...(!isToday ? [{name:label,path:`/xem-ngay/${date}`}] : [])]} />
+    <header className="day-page-heading"><div><p className="day-eyebrow">LỊCH VẠN NIÊN</p>
+      <h1>Xem ngày tốt xấu <span>{isToday ? 'hôm nay' : 'ngày'} {label}</span></h1>
+      <p>Chọn ngày và công việc để xem nhận định, giờ thuận và căn cứ đối chiếu.</p></div><span className="day-timezone">Giờ Việt Nam · UTC+7</span>
+    </header>
+    <AlmanacWorkspace key={date} date={date} today={today} isToday={isToday} days={days} assessments={day.assessments}
+      previousMonth={isAlmanacDate(previousMonth) ? previousMonth : null} nextMonth={isAlmanacDate(nextMonth) ? nextMonth : null}
+      boundary={day.monthBoundary ? `Ngày giao tiết: tháng tiết khí đổi từ ${day.monthBoundary.before} sang ${day.monthBoundary.after} lúc ${formatVietnamDateTime(day.monthBoundary.at)} (giờ Việt Nam). Xem căn cứ trong từng khoảng.` : null}
+      overview={<section className="day-sheet" aria-label={`Lịch ngày ${label}`}>
+        <div className="day-sheet-body"><div className="day-solar"><p>{day.dayOfWeek}</p><strong>{String(day.solarDay).padStart(2,'0')}</strong><span>Tháng {day.solarMonth}/{day.solarYear}</span></div>
+          <div className="day-lunar"><p>Âm lịch</p><strong>{String(day.lunarDay).padStart(2,'0')}<span>tháng {day.lunarMonth}{day.isLeapMonth && ' nhuận'}</span></strong>
+            <p className="day-lunar-year">Năm {day.canChiYear} · Ngày {day.canChiDay}</p>
+            <span className={`day-badge ${day.isHoangDao ? 'is-good' : ''}`}>{day.dayType} · {day.hoangDaoStar}</span>
+          </div></div>
+        <div className="day-sheet-bottom"><span>Tiết khí <b>{day.term.name}</b></span><span>Trực <b>{day.truc.name}</b></span><span>Nạp âm <b>{day.elementNapAm}</b></span></div>
+      </section>}
+      quickInfo={<section className="day-card day-quick-hours" aria-labelledby="quick-hours-title"><div className="day-card-heading"><div><p className="day-eyebrow">THAM KHẢO TRONG NGÀY</p><h2 id="quick-hours-title">Giờ hoàng đạo & hướng xuất hành</h2></div><a href="#gio-trong-ngay">Đủ 12 giờ</a></div>
+        <div className="day-hour-chips">{day.gioHoangDao.map(hour=><div key={hour.branch}><b>{hour.canChi}</b><span>{hour.timeRange}</span></div>)}</div>
+        <div className="day-quick-pair"><div><span>Hỷ thần</span><b>{day.directions.joy}</b></div><div><span>Tài thần</span><b>{day.directions.wealth}</b></div><div><span>Can Chi đối xung</span><b>{day.tuoiXung.join(', ')}</b></div></div>
+      </section>} />
+    <nav className="day-section-nav" aria-label="Mục lục xem ngày">{[
+      ['danh-gia-cong-viec','Theo công việc'],['tong-quan','Tổng quan'],['nen-kieng','Nên & kiêng'],['gio-trong-ngay','Giờ tốt xấu'],['sao-trong-ngay','Sao trong ngày'],['xuat-hanh','Xuất hành'],['nguon-lich','Phương pháp & nguồn'],
+    ].map(([id,text]) => <a key={id} href={`#${id}`}>{text}</a>)}</nav>
+    <div className="day-details-heading"><h2>Thông tin đối chiếu</h2><p>Mở từng mục khi cần tra cứu sâu hơn.</p></div>
+    <div className="day-details-grid">
+      <Card id="tong-quan" title="Lịch âm dương & tiết khí">
+        <dl className="day-facts"><div><dt>Dương lịch</dt><dd>{day.dayOfWeek}, {label}</dd></div><div><dt>Âm lịch</dt><dd>{day.lunarFullText}</dd></div><div><dt>Can Chi</dt><dd>Ngày {day.canChiDay}, tháng {day.canChiMonth}, năm {day.canChiYear}</dd></div><div><dt>Tiết khí</dt><dd>{day.term.name}<small>Từ {formatVietnamDateTime(day.term.start)} đến {formatVietnamDateTime(day.term.end)} (giờ Việt Nam)</small></dd></div></dl>
+        <p className="day-caption">Tờ lịch hiển thị tiết khí tại 12:00 giờ Việt Nam. Khi đổi tháng tiết khí trong ngày, bảng nên/kiêng và đánh giá công việc được tách trước/sau thời điểm giao tiết.</p>
+      </Card>
+      <Card id="ngu-hanh" title="Ngũ hành & tuổi xung">
+        <div className="day-feature-value">{day.elementNapAm}<span>Hành {day.element}</span></div>
+        <p>Ngày {day.canChiDay} có địa chi xung với tuổi {day.conflictBranch}. Can Chi đối xung được nguồn 6tail ghi là <b>{day.tuoiXung.join(', ')}</b>.</p>
+        <p>{day.harmony}</p><p className="day-caption">Nạp âm là ngũ hành của cặp Can Chi ngày; không phải đánh giá mức tốt xấu cho bản mệnh riêng.</p>
+      </Card>
+      <Card id="nen-kieng" title="Bảng nên làm & kiêng làm theo nguồn" className="day-wide">
+        {day.sourcePeriods.map(period => <div className="day-source-period" key={period.from}>
+          <p className="day-caption">{period.from}–{period.to} · Can Chi ngày {day.canChiDay} · Tháng tiết khí {period.month}</p>
+          <div className="day-activity-columns"><div><h3 className="day-good-text">Nguồn ghi nên làm</h3><ul>{period.yi.map((code,i) => <li key={`${code}-${i}`}>{activityLabel(code)}</li>)}</ul></div><div><h3 className="day-caution-text">Nguồn ghi kiêng làm</h3><ul>{period.ji.map((code,i) => <li key={`${code}-${i}`}>{activityLabel(code)}</li>)}</ul></div></div>
+        </div>)}
+        <details className="day-explanation"><summary>Căn cứ của gợi ý trong ngày</summary><ul>{day.activityReasons.map(reason => <li key={reason}>{reason}</li>)}</ul><p>Bản dịch giữ riêng động thổ xây dựng với đào huyệt; cầu tài với thu/nạp tài. Nếu bảng có ý kiến khác với ngày kỵ dân gian, kết quả được ghi là có ý kiến khác nhau. <a href="#cach-loc-ngay">Xem đầy đủ quy tắc đang áp dụng</a>.</p></details>
+      </Card>
+      <Card id="ngay-ky" title="Ngày kỵ dân gian">
+        {day.taboos.length ? <ul className="day-rule-list">{day.taboos.map(t => <li key={t.name}><b>{t.name}</b><p>{t.description}</p></li>)}</ul> : <p>Không trùng Tam Nương, Nguyệt Kỵ hoặc Dương Công kỵ nhật theo bảng đang áp dụng.</p>}
+        <p className="day-caption">Ngày kỵ được tra theo ngày và tháng âm lịch, kể cả tháng nhuận. Không có ngày kỵ trong ba bảng này không đồng nghĩa mọi việc đều tốt.</p>
+      </Card>
+      <Card id="truc-tu" title="Thập nhị trực & Nhị thập bát tú">
+        <h3>Trực {day.truc.name}</h3><p>{day.truc.meaning}</p>
+        <h3>Sao {day.sao28.name} · {day.sao28.animal}</h3><p>{day.sao28.meaning}</p>
+        <p className="day-caption">Trực trên tờ lịch được xác định tại 12:00 giờ Việt Nam; sao Nhị thập bát tú được tra theo chu kỳ ngày. Đánh giá công việc dùng bảng nên/kiêng riêng, không suy diễn từ mức cát/hung chung của trực hoặc sao.</p>
+      </Card>
+      <Card id="gio-trong-ngay" title="12 giờ trong ngày" className="day-wide">
+        <p>6 giờ hoàng đạo và 6 giờ hắc đạo, sắp theo thứ tự từ Tý đến Hợi.</p>
+        <div className="day-hours-table">{allHours.map(hour => <div key={hour.branch} className={hour.isHoangDao ? 'is-good' : ''}><div><b>{hour.canChi}</b><span>{hour.timeRange}</span></div><div><b>{hour.star}</b><span>{hour.isHoangDao ? 'Hoàng đạo' : 'Hắc đạo'}</span></div></div>)}</div>
+        <p className="day-caption">Giờ Tý được hiểu là 00:00–01:00 và 23:00–24:00 trong ngày đang xem. Trang dùng quy ước đổi Can Chi ngày lúc 00:00.</p>
+      </Card>
+      <Card id="sao-trong-ngay" title="Cát tinh & hung tinh" className="day-wide">
+        <div className="day-activity-columns"><div><h3 className="day-good-text">Cát tinh</h3><div className="day-star-tags">{day.goodStars.length ? day.goodStars.map(s => <span key={s}>{s}</span>) : <p>Không có cát tinh trong bảng tra ngày này.</p>}</div></div><div><h3 className="day-caution-text">Hung tinh</h3><div className="day-star-tags is-caution">{day.badStars.length ? day.badStars.map(s => <span key={s}>{s}</span>) : <p>Không có hung tinh trong bảng tra ngày này.</p>}</div></div></div>
+        <p className="day-caption">Tên sao Việt hóa từ bảng lịch truyền thống của 6tail/lunar-typescript, tra theo tháng tiết khí tại 12:00 giờ Việt Nam và Can Chi ngày. Đây là bảng nguồn riêng, có thể khác các bản Ngọc Hạp Thông Thư.</p>
+      </Card>
+      <Card id="xuat-hanh" title="Hướng xuất hành">
+        <dl className="day-facts"><div><dt>Hỷ thần</dt><dd>{day.directions.joy}</dd></div><div><dt>Tài thần</dt><dd>{day.directions.wealth}</dd></div></dl>
+        <p>Các hướng được tra theo thiên can ngày {day.canChiDay.split(' ')[0]}, theo quan niệm xuất hành truyền thống.</p>
+        <h3>Ngày xuất hành theo Khổng Minh</h3>
+        <p><b>{day.khongMinh.name}</b> · {day.khongMinh.good === null ? 'Chưa kết luận' : day.khongMinh.good ? 'Thuận' : 'Thận trọng'}</p>
+        <p>{day.khongMinh.meaning}</p>
+      </Card>
+      <Card id="banh-to" title="Bành Tổ bách kỵ">
+        {day.pengZu.map(p => <p key={p}>{p}</p>)}
+        <p className="day-caption">Các điều kiêng được ghi nhận như phong tục cổ truyền để tìm hiểu văn hóa.</p>
+      </Card>
+      <Card id="gio-xuat-hanh" title="Giờ xuất hành theo Lý Thuần Phong" className="day-wide">
+        <p>Một hệ thống riêng với giờ hoàng đạo, gồm sáu trạng thái luân phiên theo tháng âm, ngày âm và chi giờ.</p>
+        <div className="day-travel-grid">{day.travelHours.slice(0,6).map((hour,i) => <div key={hour.branch} className={hour.good ? 'is-good' : ''}><div><b>{hour.name}</b><span>{hour.good ? 'Thuận' : 'Thận trọng'}</span></div><strong>{hour.timeRange} · {day.travelHours[i+6].timeRange}</strong><p>{hour.meaning}</p></div>)}</div>
+      </Card>
+    </div>
+    <section className="day-source-block" aria-labelledby="source-title"><details className="day-source-disclosure"><summary><div><h2 id="source-title">Phương pháp & nguồn dữ liệu</h2><p>Quy ước tính lịch, điều kiện đánh giá và tài liệu đối chiếu.</p></div><span aria-hidden="true">+</span></summary><div className="day-guide" id="nguon-lich"><div><p className="day-eyebrow">HIỂU CÁCH TRA CỨU</p><h3 className="day-guide-title">Nguồn dữ liệu & cách xem ngày</h3><p>Lịch âm và tiết khí được tính bằng thiên văn. Phần tốt/xấu là cách phân loại theo quy ước cổ truyền, không phải dự báo đã được kiểm chứng khoa học về kết quả công việc.</p><a href="/phuong-phap">Phương pháp của website</a></div>
+      <div className="day-guide-content"><h3>Quy ước được áp dụng</h3><p>Lịch âm được tính từ thời điểm sóc và trung khí tại UTC+7. Can Chi năm đổi theo năm âm lịch; Can Chi tháng trên tờ lịch dùng tháng âm. Trực và bảng cát/hung tinh trên tờ lịch dùng tháng tiết khí tại 12:00. Bảng nên/kiêng và đánh giá công việc dùng thời điểm đổi tháng tiết khí thực tế trong ngày. Phạm vi tra cứu: 1900–2100, quy đổi theo UTC+7 hiện đại.</p><h3>Nguồn tính toán và bảng tra</h3><ul><li><a href="https://github.com/6tail/lunar-typescript" target="_blank" rel="noreferrer">6tail/lunar-typescript 1.8.6 (MIT)</a>: thuật toán thiên văn ShouXing, chu kỳ sao, phương hướng và bảng cát/hung tinh. Lịch âm Việt Nam được tính riêng theo UTC+7 từ thời điểm thiên văn của thư viện.</li><li>Bảng nên làm/kiêng làm được tra trực tiếp từ dữ liệu lunar-typescript 1.8.6 theo Can Chi ngày và tháng tiết khí, rồi dịch thuật ngữ sang tiếng Việt. Các quy tắc hoàng/hắc đạo, giờ tốt và ngày kỵ được mã hóa riêng theo quy ước được nêu trên trang; không thay thế bảng nên/kiêng bằng diễn giải theo tên trực.</li><li>Giờ Lý Thuần Phong: lấy (tháng âm + ngày âm + chỉ số giờ − 2) chia dư 6; giờ Tý có chỉ số 0, thứ tự Đại An, Tốc Hỷ, Lưu Niên, Xích Khẩu, Tiểu Cát, Không Vong.</li><li>Kiểm tra lịch âm: đối chiếu ngày sóc với <a href="https://eclipse.gsfc.nasa.gov/phase/phases2001.html" target="_blank" rel="noreferrer">bảng pha Mặt Trăng NASA</a> sau khi quy đổi UTC+7. Phép đối chiếu này kiểm tra lịch âm, không kiểm chứng tính may rủi.</li><li>Ngày xuất hành Khổng Minh: đối chiếu bảng của <a href="https://fengshuikiman.net/wp/tu-xem-ngay-xuat-hanh-theo-khong-minh/" target="_blank" rel="noreferrer">Kim An</a> và <a href="https://lich365.net/lich-khong-minh.html" target="_blank" rel="noreferrer">Lịch 365</a>. Ngày 30 áp dụng mục riêng của bảng; trường hợp nguồn không thống nhất được ghi rõ.</li></ul>
+        <details className="day-filter-method"><summary>Bộ lọc xác định ngày phù hợp như thế nào?</summary><div id="cach-loc-ngay">
+          <p>Tra công việc đúng nghĩa trong bảng nên làm và kiêng làm theo Can Chi ngày, tháng tiết khí. Riêng ngày giao tiết đổi tháng, tra cả hai khoảng và giữ nguyên những khác biệt.</p>
+          <table><caption>Thuật ngữ dùng cho bộ lọc công việc</caption><thead><tr><th scope="col">Công việc</th><th scope="col">Mục tra trong nguồn</th></tr></thead><tbody>
+            <tr><th scope="row">Khai trương</th><td>Khai thị; không tự suy ra từ việc treo biển.</td></tr>
+            <tr><th scope="row">Cưới hỏi</th><td>Cưới gả; không gộp với đính hôn hoặc dạm hỏi.</td></tr>
+            <tr><th scope="row">Xuất hành</th><td>Xuất hành; không gộp với chuyển chỗ ở.</td></tr>
+            <tr><th scope="row">Động thổ</th><td>Động thổ xây dựng, đặt móng động thổ; không dùng mục đào huyệt.</td></tr>
+            <tr><th scope="row">Nhập trạch</th><td>Nhập trạch; không suy ra từ kê giường hoặc chuyển nhà.</td></tr>
+            <tr><th scope="row">Ký kết</th><td>Giao dịch, lập khế ước. Các mục liên quan có ý kiến trái nhau được ghi riêng.</td></tr>
+            <tr><th scope="row">Cầu tài</th><td>Cầu tài; không tự gộp với thu/nạp tài hoặc mở kho.</td></tr>
+          </tbody></table>
+          <ul><li><b>Thuận theo bảng tra:</b> nguồn ghi nên làm, không có mục kiêng hoặc ngày kỵ dân gian; điều kiện phải đúng ở cả hai khoảng nếu đổi tháng tiết khí.</li><li><b>Nên kiêng theo bảng tra:</b> nguồn ghi kiêng, có lệnh hạn chế chung, hoặc ngày kỵ dân gian mà không có ý kiến thuận ngược lại.</li><li><b>Có ý kiến khác nhau:</b> mục nên/kiêng hoặc ngày kỵ dân gian trái nhau; hoặc nhận định thay đổi trước/sau giao tiết.</li><li><b>Chưa đủ dữ liệu:</b> bảng không ghi rõ công việc và không có điều hạn chế đang áp dụng.</li></ul><p>Cát tinh, hung tinh, hoàng/hắc đạo và các phép xuất hành được hiển thị để đối chiếu; không cộng trừ thành điểm số tự đặt. Chưa xét tuổi riêng và chưa xác minh theo một ấn bản cổ thư Việt Nam độc lập.</p>
+        </div></details><p className="day-caption">Trang tham khảo về cấu trúc: <a href="https://lichngaytot.com/xem-ngay-tot-xau.html" target="_blank" rel="noreferrer">Lịch Ngày Tốt</a>. Các bảng nguồn khác nhau được trình bày riêng; website không lấy dữ liệu trực tiếp từ trang tham khảo khi bạn tra cứu.</p></div>
+    </div></details></section>
+    <section className="day-faq" aria-labelledby="day-faq-title"><h2 id="day-faq-title">Giải đáp khi xem ngày</h2>{FAQS.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+    <StructuredData data={{'@context':'https://schema.org','@type':'FAQPage', mainEntity:FAQS.map(([q,a]) => ({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}} />
+  </main>;
+}

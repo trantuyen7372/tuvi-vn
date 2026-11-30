@@ -1,19 +1,14 @@
-'use client';
-
-import { useMemo } from 'react';
-import { getAlmanacDay } from '@/lib/almanac';
+import { getAlmanacDay, vietnamToday } from '@/lib/almanac';
+import AlmanacTodayRefresh from './AlmanacTodayRefresh';
+import { formatVietnamDate } from '@/lib/almanac-date';
 
 export default function TodayAlmanacWidget() {
-  const today = useMemo(() => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return getAlmanacDay(`${y}-${m}-${d}`);
-  }, []);
+  const date = vietnamToday();
+  const today = getAlmanacDay(date);
 
   return (
     <section className="site-container my-10" aria-labelledby="today-almanac-heading">
+      <AlmanacTodayRefresh today={date} />
       <div className="relative overflow-hidden rounded-2xl border border-[#d8c5a6] bg-gradient-to-br from-[#fffefc] via-[#fbf7ed] to-[#f6ecda] p-6 sm:p-8 shadow-sm">
         {/* Background celestial accent */}
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-radial from-[#d9b45a]/15 to-transparent blur-2xl" />
@@ -29,7 +24,7 @@ export default function TodayAlmanacWidget() {
             </div>
 
             <h2 id="today-almanac-heading" className="mt-1 font-serif text-2xl font-bold text-son sm:text-3xl">
-              {today.dayOfWeek}, {today.solarDay}/{today.solarMonth}/{today.solarYear}
+              {today.dayOfWeek}, {formatVietnamDate(date)}
             </h2>
 
             <p className="mt-1.5 text-sm font-medium text-[#5c4a35]">
@@ -48,7 +43,7 @@ export default function TodayAlmanacWidget() {
               </span>
 
               <span className="rounded-full border border-[#ebdcc7] bg-[#fffdfa] px-2.5 py-0.5 font-semibold text-[#63503b]">
-                Trực {today.truc.name} ({today.truc.rating === 'cat' ? 'Cát nhật' : 'Bình hòa'})
+                Trực {today.truc.name} ({today.truc.rating === 'cat' ? 'Cát nhật' : today.truc.rating === 'hung' ? 'Thận trọng' : 'Bình hòa'})
               </span>
 
               <span className="rounded-full border border-[#ebdcc7] bg-[#fffdfa] px-2.5 py-0.5 font-semibold text-[#63503b]">

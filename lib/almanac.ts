@@ -1,4 +1,9 @@
-import { solar2lunar, getHeavenlyStemAndEarthlyBranchBySolarDate } from 'lunar-lite';
+import { Solar, LunarUtil } from 'lunar-typescript';
+import { vietnamLunar, julianDay, solarTerm, sourcePeriods, mod, isAlmanacDate } from './vietnamese-calendar';
+import { STAR_NAMES, PENG_ZU_STEMS, PENG_ZU_BRANCHES, TRAVEL_HOURS, tabooDays, khongMinhDay } from './almanac-rules';
+import { activityLabel, assessActivities, type ActivityAssessment, type ActivityId, type ActivityPeriod } from './almanac-activities';
+export { vietnamToday, isAlmanacDate, MIN_DATE, MAX_DATE, shiftDate } from './vietnamese-calendar';
+const STEM_ORDER = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
 
 export const STEM_VI: Record<string, string> = {
   '甲': 'Giáp', '乙': 'Ất', '丙': 'Bính', '丁': 'Đinh', '戊': 'Mậu',
@@ -306,6 +311,7 @@ export const CONFLICTING_BRANCHES: Record<string, string> = {
 
 export interface AuspiciousHour {
   branch: string;
+  canChi: string;
   timeRange: string;
   star: string;
   isHoangDao: boolean;
@@ -358,6 +364,22 @@ export interface AlmanacDay {
   goodActivities: string[];
   badActivities: string[];
 
+  term: ReturnType<typeof solarTerm>;
+  conflictBranch: string;
+  harmony: string;
+  directions: { joy: string; wealth: string };
+  taboos: ReturnType<typeof tabooDays>;
+  goodStars: string[];
+  badStars: string[];
+  pengZu: string[];
+  khongMinh: ReturnType<typeof khongMinhDay>;
+  travelHours: { branch: string; timeRange: string; name: string; good: boolean; meaning: string }[];
+  activityReasons: string[];
+  assessments: Record<ActivityId, ActivityAssessment>;
+  sourcePeriods: ActivityPeriod[];
+  sourceMonth: string;
+  monthBoundary: { at: string; before: string; after: string } | null;
+  assessmentVersion: string;
   suitableFor: {
     khaiTruong: boolean;
     cuoiHoi: boolean;
@@ -372,135 +394,88 @@ export interface AlmanacDay {
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-function getJulianDay(year: number, month: number, day: number): number {
-  const a = Math.floor((14 - month) / 12);
-  const y = year + 4800 - a;
-  const m = month + 12 * a - 3;
-  return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-}
-
 export function getAlmanacDay(dateStr: string): AlmanacDay {
+  if (!isAlmanacDate(dateStr)) throw new RangeError('Ngày không hợp lệ hoặc ngoài khoảng 1900–2100');
   const [y, m, d] = dateStr.split('-').map(Number);
-  const dateObj = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-  const dayOfWeekIndex = dateObj.getUTCDay();
-
-  const lunar = solar2lunar(dateStr);
-  const ganzhi = getHeavenlyStemAndEarthlyBranchBySolarDate(dateStr, 0);
-
-  const canDay = STEM_VI[ganzhi.daily[0]] || ganzhi.daily[0];
-  const chiDay = BRANCH_VI[ganzhi.daily[1]] || ganzhi.daily[1];
-  const canMonth = STEM_VI[ganzhi.monthly[0]] || ganzhi.monthly[0];
-  const chiMonth = BRANCH_VI[ganzhi.monthly[1]] || ganzhi.monthly[1];
-  const canYear = STEM_VI[ganzhi.yearly[0]] || ganzhi.yearly[0];
-  const chiYear = BRANCH_VI[ganzhi.yearly[1]] || ganzhi.yearly[1];
-
+  const dayOfWeekIndex = new Date(`${dateStr}T12:00:00Z`).getUTCDay();
+  const lunar = vietnamLunar(dateStr), jdn = julianDay(dateStr), term = solarTerm(dateStr);
+  const stem = mod(jdn + 9, 10), branch = mod(jdn + 1, 12);
+  const canDay = STEM_ORDER[stem], chiDay = BRANCH_ORDER[branch];
+  const monthBranch = (lunar.month + 1) % 12;
   const canChiDay = `${canDay} ${chiDay}`;
-  const canChiMonth = `${canMonth} ${chiMonth}`;
-  const canChiYear = `${canYear} ${chiYear}`;
-
-  const napAmInfo = NAP_AM[canChiDay] || { name: 'Ngũ Hành', element: 'Thổ' as const };
-
-  // Tính Trực
-  const monthBranchIdx = BRANCH_ORDER.indexOf(chiMonth);
-  const dayBranchIdx = BRANCH_ORDER.indexOf(chiDay);
-  const trucOffset = (dayBranchIdx - monthBranchIdx + 12) % 12;
-  const trucName = TRUC_NAMES[trucOffset] || 'Thành';
-  const trucDetail = TRUC_DETAILS[trucName] || TRUC_DETAILS['Thành'];
-
-  // Tính Hoàng Đạo / Hắc Đạo
-  const thanhLongStart = MONTH_THANH_LONG_START[chiMonth] ?? 0;
-  const starOffset = (dayBranchIdx - thanhLongStart + 12) % 12;
-  const hoangDaoObj = HOANG_DAO_STARS[starOffset] || { name: 'Minh Đường', isHoang: true };
-
-  // Giờ Hoàng Đạo
-  const auspiciousList = GIO_HOANG_DAO_BY_DAY_BRANCH[chiDay] || [];
-  const auspiciousBranchSet = new Set(auspiciousList.map((x) => x.branch));
-  const gioHoangDao: AuspiciousHour[] = auspiciousList.map((item) => ({
-    branch: item.branch,
-    timeRange: HOUR_RANGES[item.branch] || '',
-    star: item.star,
-    isHoangDao: true,
+  const canChiMonth = `${STEM_ORDER[(lunar.year * 12 + lunar.month + 3) % 10]} ${BRANCH_ORDER[monthBranch]}`;
+  const canChiYear = `${STEM_ORDER[(lunar.year + 6) % 10]} ${BRANCH_ORDER[(lunar.year + 8) % 12]}`;
+  const napAmInfo = NAP_AM[canChiDay];
+  // Kiến Trừ follows the solar-term month; day deities follow lunar month.
+  const trucName = TRUC_NAMES[mod(branch - term.monthBranch, 12)];
+  const trucDetail = TRUC_DETAILS[trucName];
+  const hoangDaoObj = HOANG_DAO_STARS[mod(branch - MONTH_THANH_LONG_START[BRANCH_ORDER[monthBranch]], 12)];
+  const auspiciousList = GIO_HOANG_DAO_BY_DAY_BRANCH[chiDay];
+  const thanhLongHour = BRANCH_ORDER.indexOf(auspiciousList.find(h => h.star === 'Thanh Long')!.branch);
+  const hours = BRANCH_ORDER.map((b, i) => {
+    const star = HOANG_DAO_STARS[mod(i - thanhLongHour, 12)];
+    return { branch: b, canChi: `${STEM_ORDER[(stem % 5 * 2 + i) % 10]} ${b}`,
+      timeRange: HOUR_RANGES[b], star: star.name, isHoangDao: star.isHoang };
+  });
+  // The xiu cycle is tied to the solar day, not to the Chinese lunar date.
+  const source = Solar.fromYmdHms(y, m, d, 13, 0, 0).getLunar();
+  const xiuNames: Record<string,string> = { '角':'Giác','亢':'Cang','氐':'Đê','房':'Phòng','心':'Tâm','尾':'Vĩ','箕':'Cơ','斗':'Đẩu','牛':'Ngưu','女':'Nữ','虚':'Hư','危':'Nguy','室':'Thất','壁':'Bích','奎':'Khuê','娄':'Lâu','胃':'Vị','昴':'Mão','毕':'Tất','觜':'Chủy','参':'Sâm','井':'Tỉnh','鬼':'Quỷ','柳':'Liễu','星':'Tinh','张':'Trương','翼':'Dực','轸':'Chẩn' };
+  const sao28 = STARS_28.find(s => s.name === xiuNames[source.getXiu()])!;
+  const conflictBranch = BRANCH_ORDER[(branch + 6) % 12];
+  // Preserve the source's stated opposing pillar; do not synthesize extra ages.
+  const tuoiXung = [`${STEM_VI[source.getDayChongGan()]} ${BRANCH_VI[source.getDayChong()]}`];
+  const taboos = tabooDays(lunar.day, lunar.month);
+  const monthPeriods = sourcePeriods(dateStr);
+  const translatePillar = (pillar: string) => `${STEM_VI[pillar[0]]} ${BRANCH_VI[pillar[1]]}`;
+  const dayGanzhi = Object.keys(STEM_VI)[stem] + Object.keys(BRANCH_VI)[branch];
+  const periods: ActivityPeriod[] = monthPeriods.periods.map(period => ({
+    ...period,
+    month: translatePillar(period.month),
+    yi: LunarUtil.getDayYi(period.month, dayGanzhi),
+    ji: LunarUtil.getDayJi(period.month, dayGanzhi),
   }));
-
-  const gioHacDao: AuspiciousHour[] = BRANCH_ORDER.filter((b) => !auspiciousBranchSet.has(b)).map((b) => ({
-    branch: b,
-    timeRange: HOUR_RANGES[b] || '',
-    star: 'Hắc Đạo',
-    isHoangDao: false,
-  }));
-
-  // Nhị Thập Bát Tú (28 sao)
-  const jdn = getJulianDay(y, m, d);
-  const star28Idx = (jdn + 16) % 28;
-  const sao28 = STARS_28[star28Idx] || STARS_28[0];
-
-  // Tuổi xung
-  const conflictBranch = CONFLICTING_BRANCHES[chiDay] || 'Sửu';
-  const tuoiXung = [`Kỷ ${conflictBranch}`, `Quý ${conflictBranch}`, `Tân ${conflictBranch}`];
-
-  // Đánh giá việc phù hợp (Suitable Activities)
-  const isGoodDay = hoangDaoObj.isHoang;
-  const isTrucGood = trucDetail.rating === 'cat';
-  const isStarGood = sao28.isGood;
-
-  // Tính việc phù hợp
-  const suitableFor = {
-    khaiTruong: (isGoodDay || isTrucGood) && ['Thành', 'Khai', 'Mãn'].includes(trucName) && trucName !== 'Phá' && trucName !== 'Bế',
-    cuoiHoi: isGoodDay && ['Định', 'Thành'].includes(trucName) && isStarGood,
-    xuatHanh: (isGoodDay || isTrucGood) && ['Khai', 'Kiến', 'Xuất', 'Thành'].includes(trucName) && trucName !== 'Phá',
-    dongTho: isGoodDay && ['Chấp', 'Thành', 'Khai', 'Định'].includes(trucName) && trucName !== 'Phá' && trucName !== 'Bế',
-    nhapTrach: (isGoodDay || isTrucGood) && ['Khai', 'Thành', 'Định'].includes(trucName) && trucName !== 'Bế',
-    giaoDich: (isGoodDay || isTrucGood) && ['Mãn', 'Định', 'Thành', 'Thâu'].includes(trucName),
-    cauTai: (isGoodDay || isTrucGood) && ['Thành', 'Mãn', 'Thâu'].includes(trucName),
-  };
-
-  const goodActivities = Array.from(new Set([...trucDetail.good, ...(sao28.isGood ? ['Cầu tài', 'Cầu phúc'] : [])]));
-  const badActivities = Array.from(new Set([...trucDetail.bad, ...(!sao28.isGood ? ['Tránh việc mạo hiểm'] : [])]));
-
+  const assessments = assessActivities(periods, taboos.map(t => t.name));
+  const suitableFor = Object.fromEntries(Object.entries(assessments).map(([key,value]) => [key,value.status === 'recommended'])) as AlmanacDay['suitableFor'];
+  const sourceNoonMonth = source.getMonthInGanZhiExact();
+  const goodActivities = LunarUtil.getDayYi(sourceNoonMonth, dayGanzhi).filter(c => c !== '无').map(activityLabel);
+  const badActivities = LunarUtil.getDayJi(sourceNoonMonth, dayGanzhi).filter(c => c !== '无').map(activityLabel);
+  const directionNames: Record<string,string> = { '正北':'Bắc','东北':'Đông Bắc','正东':'Đông','东南':'Đông Nam','正南':'Nam','西南':'Tây Nam','正西':'Tây','西北':'Tây Bắc' };
+  const starLabels = (names: string[]) => names.filter(n => n !== '无').map(n => {
+    if (!STAR_NAMES[n]) throw new Error(`Thiếu tên sao: ${n}`);
+    return STAR_NAMES[n];
+  });
+  const sixHarmony = [1,0,11,10,9,8,7,6,5,4,3,2][branch];
+  const triad = [branch, (branch + 4) % 12, (branch + 8) % 12].sort((a,b) => a-b).map(i => BRANCH_ORDER[i]);
   return {
-    solarDate: dateStr,
-    solarDay: d,
-    solarMonth: m,
-    solarYear: y,
-    dayOfWeek: WEEKDAYS[dayOfWeekIndex],
-    dayOfWeekShort: WEEKDAYS_SHORT[dayOfWeekIndex],
-    lunarDay: lunar.lunarDay,
-    lunarMonth: lunar.lunarMonth,
-    lunarYear: lunar.lunarYear,
-    isLeapMonth: lunar.isLeap,
-    lunarText: `${lunar.lunarDay}/${lunar.lunarMonth}`,
-    lunarFullText: `Ngày ${lunar.lunarDay} tháng ${lunar.lunarMonth}${lunar.isLeap ? ' (nhuận)' : ''} năm ${canChiYear}`,
-    canChiDay,
-    canChiMonth,
-    canChiYear,
-    elementNapAm: napAmInfo.name,
-    element: napAmInfo.element,
-    isHoangDao: hoangDaoObj.isHoang,
-    hoangDaoStar: hoangDaoObj.name,
-    dayType: hoangDaoObj.isHoang ? 'Hoàng Đạo' : 'Hắc Đạo',
-    truc: {
-      name: trucName,
-      meaning: trucDetail.meaning,
-      rating: trucDetail.rating,
-    },
-    sao28: {
-      name: sao28.name,
-      animal: sao28.animal,
-      element: sao28.element,
-      isGood: sao28.isGood,
-      meaning: sao28.meaning,
-    },
-    gioHoangDao,
-    gioHacDao,
-    tuoiXung,
-    goodActivities,
-    badActivities,
-    suitableFor,
+    solarDate: dateStr, solarDay: d, solarMonth: m, solarYear: y,
+    dayOfWeek: WEEKDAYS[dayOfWeekIndex], dayOfWeekShort: WEEKDAYS_SHORT[dayOfWeekIndex],
+    lunarDay: lunar.day, lunarMonth: lunar.month, lunarYear: lunar.year, isLeapMonth: lunar.leap,
+    lunarText: `${lunar.day}/${lunar.month}${lunar.leap ? ' nhuận' : ''}`,
+    lunarFullText: `Ngày ${lunar.day} tháng ${lunar.month}${lunar.leap ? ' (nhuận)' : ''} năm ${canChiYear}`,
+    canChiDay, canChiMonth, canChiYear, elementNapAm: napAmInfo.name, element: napAmInfo.element,
+    isHoangDao: hoangDaoObj.isHoang, hoangDaoStar: hoangDaoObj.name, dayType: hoangDaoObj.isHoang ? 'Hoàng Đạo' : 'Hắc Đạo',
+    truc: { name: trucName, meaning: trucDetail.meaning, rating: trucDetail.rating },
+    sao28: { ...sao28, element: sao28.animal.split(' ')[1] },
+    gioHoangDao: hours.filter(h => h.isHoangDao), gioHacDao: hours.filter(h => !h.isHoangDao),
+    tuoiXung, goodActivities, badActivities, suitableFor, term, conflictBranch,
+    harmony: `Lục hợp ${BRANCH_ORDER[sixHarmony]}; tam hợp ${triad.join(' – ')}.`,
+    directions: { joy: directionNames[source.getDayPositionXiDesc()], wealth: directionNames[source.getDayPositionCaiDesc()] },
+    taboos, goodStars: starLabels(LunarUtil.getDayJiShen(term.monthBranch, dayGanzhi)),
+    badStars: starLabels(LunarUtil.getDayXiongSha(term.monthBranch, dayGanzhi)),
+    pengZu: [PENG_ZU_STEMS[stem], PENG_ZU_BRANCHES[branch]],
+    khongMinh: khongMinhDay(lunar.day, lunar.month),
+    travelHours: BRANCH_ORDER.map((b,i) => ({ branch: b, timeRange: HOUR_RANGES[b], ...TRAVEL_HOURS[mod(lunar.month + lunar.day + i - 2, 6)] })),
+    assessments, sourcePeriods: periods, sourceMonth: translatePillar(sourceNoonMonth),
+    assessmentVersion: 'yi-ji-6tail-1.8.6-v2',
+    monthBoundary: monthPeriods.boundary ? { at: monthPeriods.boundary.at, before: translatePillar(monthPeriods.boundary.before), after: translatePillar(monthPeriods.boundary.after) } : null,
+    activityReasons: [`Bảng nên/kiêng: lunar-typescript 1.8.6; Can Chi ngày ${canChiDay}, tháng tiết khí ${translatePillar(sourceNoonMonth)}.`,
+      ...taboos.map(t => `${t.name}: ${t.description}`)],
   };
 }
 
 export function getAlmanacMonth(year: number, month: number): AlmanacDay[] {
-  const daysInMonth = new Date(year, month, 0).getDate();
+  if (!Number.isInteger(year) || year < 1900 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) throw new RangeError('Tháng không hợp lệ');
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const list: AlmanacDay[] = [];
   for (let day = 1; day <= daysInMonth; day++) {
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;

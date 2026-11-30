@@ -5,6 +5,10 @@ Next.js 16. Cần **Node >= 22.15** (dùng zstd có sẵn trong Node).
 SEO: xem [hướng dẫn triển khai, xác minh Search Console và gửi sitemap](deploy/SEO.md).
 Kiểm tra metadata, sitemap, liên kết nội dung và noindex bằng `npm run test:seo` khi server đang chạy.
 
+Xem ngày: `/xem-ngay` hiển thị hôm nay theo UTC+7; `/xem-ngay/YYYY-MM-DD` lưu và chia sẻ một ngày trong khoảng 1900–2100. Tháng âm được tính riêng cho Việt Nam bằng thiên văn ShouXing của lunar-typescript (MIT); trang ghi rõ quy ước tháng âm/tháng tiết khí và nguồn bảng tra. Chạy `npm run test:almanac` để đối chiếu lịch và quy tắc, `npm run test:almanac:ui` để kiểm tra giao diện khi server đang chạy. Sitemap chỉ liệt kê cửa sổ 15 ngày quanh hôm nay; các ngày hợp lệ khác vẫn có canonical riêng.
+
+Bộ xem ngày v2 tra trực tiếp bảng nên/kiêng theo Can Chi ngày và tháng tiết khí của lunar-typescript 1.8.6, không suy diễn công việc từ tên trực. Ngày đổi tháng tiết khí được tách trước/sau thời điểm giao tiết tại UTC+7. Bốn trạng thái: thuận, kiêng, có ý kiến khác nhau, chưa đủ dữ liệu; khi bảng nên làm trái với bảng ngày kỵ dân gian, giữ lại khác biệt. Các bài kiểm tra có 12 ngày sóc độc lập từ bảng NASA và đối chiếu 720 khung giờ trong chu kỳ Can Chi. Đây là kiểm chứng lịch và tính nhất quán của bảng nguồn, chưa xác minh khả năng dự báo may rủi hay một bản cổ thư Việt Nam độc lập.
+
 Bảo mật: xem [quyền xem bài và cấu hình bảo mật nâng cao](deploy/SECURITY.md).
 MFA và khóa backup hiện là tùy chọn, ẩn khi chưa cấu hình. Chạy `npm run test:security` để kiểm tra hồi quy trong DB thử.
 

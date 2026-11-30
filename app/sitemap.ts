@@ -3,14 +3,20 @@ import { STARS } from '@/lib/stars';
 import { BOOKS } from '@/lib/classics';
 import {SITE_ORIGIN} from '@/lib/seo';
 import {GUIDES} from '@/lib/guides';
+import { vietnamToday, shiftDate, isAlmanacDate } from '@/lib/almanac-date';
 
 const BASE = SITE_ORIGIN;
-const now = new Date();
+export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  const today = vietnamToday(now);
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${BASE}/xem-ngay`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    ...Array.from({length:15}, (_,i) => shiftDate(today, i - 7)).filter(isAlmanacDate).map(date => ({
+      url: `${BASE}/xem-ngay/${date}`, changeFrequency: 'monthly' as const, priority: 0.6,
+    })),
     { url: `${BASE}/xin-xam`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${BASE}/hop-tuoi`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE}/bai-luan-mau`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
