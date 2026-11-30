@@ -3,6 +3,7 @@ import {useEffect,useState,type ReactNode} from 'react';
 
 const navigation=[
   {id:'admin-overview',label:'Tổng quan',path:'M3 3v18h18M7 15l4-5 4 2 6-7'},
+  {id:'admin-almanac',label:'Xem ngày & phản hồi',path:'M4 5h16v16H4V5Zm4-3v6m8-6v6M4 11h16M8 15h3m2 0h3'},
   {id:'admin-orders',label:'Đơn hàng',path:'M6 5h12l2 16H4L6 5ZM9 6V4a3 3 0 0 1 6 0v2'},
   {id:'admin-payments',label:'Thanh toán',path:'M3 5h18v14H3V5Zm0 5h18M6 15h4'},
   {id:'admin-reconcile',label:'Đối soát',path:'M4 5h16v14H4V5Zm4 7 3 3 5-6'},

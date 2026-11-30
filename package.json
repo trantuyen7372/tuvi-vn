@@ -21,7 +21,9 @@
     "test:mobile": "node scripts/test-mobile-usability.mjs",
     "preview:customers": "node scripts/start-payment-demo.cjs --customers",
     "test:almanac:planner": "node scripts/test-almanac-planner.cjs",
-    "test:almanac:planner:ui": "node scripts/test-almanac-planner-ui.mjs"
+    "test:almanac:planner:ui": "node scripts/test-almanac-planner-ui.mjs",
+    "test:almanac:feedback": "node scripts/test-almanac-feedback.cjs",
+    "test:almanac:feedback:ui": "node scripts/test-almanac-feedback-ui.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.4.0",

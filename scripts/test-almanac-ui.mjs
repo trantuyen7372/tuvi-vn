@@ -141,6 +141,11 @@ try{
   await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');
   await expect(page.locator('.day-focused-result')).toContainText('Thuận theo bảng tra');
   pass('Gợi ý ngày thuận tiếp theo mở đúng ngày và giữ công việc đã chọn');
+  await page.goto(base+'/xem-ngay/2026-12-31?viec=xuatHanh');
+  const alternative=page.locator('.day-alternatives a').first();await expect(alternative).toContainText('2027');await expect(alternative.locator('small')).toContainText('Bảng nên làm ghi');
+  await alternative.click();await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');await expect(page.locator('#day-verdict-title')).toHaveText('Ngày tốt cho xuất hành');
+  await page.goto(base+'/xem-ngay/2100-12-31?viec=xuatHanh');await expect(page.locator('.day-alternatives')).toContainText('ngày cuối');await expect(page.locator('.day-alternatives a')).toHaveCount(0);
+  pass('Gợi ý ngày thay thế xuyên năm có lý do đúng công việc và dừng tại giới hạn năm 2100');
   for(const date of ['2026-02-30','1899-12-31','2101-01-01','constructor']){
     const response=await context.request.get(base+'/xem-ngay/'+date);
     expect(response.status(),date).toBe(404);

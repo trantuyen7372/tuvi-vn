@@ -45,6 +45,9 @@ export function db(): DB {
     CREATE TABLE IF NOT EXISTS admin_totp_steps (fingerprint TEXT PRIMARY KEY, step INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, action TEXT NOT NULL, target TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS almanac_reports (id TEXT PRIMARY KEY,submission_hash TEXT NOT NULL,date TEXT NOT NULL,activity TEXT NOT NULL,shown_version TEXT NOT NULL,rule_version TEXT NOT NULL,category TEXT NOT NULL,message TEXT NOT NULL,source_url TEXT NOT NULL,snapshot TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',review_note TEXT NOT NULL DEFAULT '',revision INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL,updated INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS almanac_reports_created ON almanac_reports(created);
+    CREATE INDEX IF NOT EXISTS almanac_reports_status ON almanac_reports(status,created);
     CREATE TABLE IF NOT EXISTS funnel_visits (id TEXT PRIMARY KEY,source TEXT NOT NULL,created INTEGER NOT NULL,last_seen INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS funnel_events (visit_id TEXT NOT NULL REFERENCES funnel_visits(id) ON DELETE CASCADE,event TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(visit_id,event));
     CREATE INDEX IF NOT EXISTS funnel_visits_created ON funnel_visits(created);

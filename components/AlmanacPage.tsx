@@ -4,6 +4,7 @@ import { publicMetadata } from '@/lib/seo';
 import Breadcrumbs from './Breadcrumbs';
 import StructuredData from './StructuredData';
 import AlmanacWorkspace from './AlmanacWorkspace';
+import {alternativeDays} from '@/lib/almanac-planner';
 import AlmanacTodayRefresh from './AlmanacTodayRefresh';
 import { formatVietnamDate, formatVietnamDateTime } from '@/lib/almanac-date';
 import { activityLabel, type ActivityId, type AssessmentStatus } from '@/lib/almanac-activities';
@@ -50,7 +51,7 @@ export default function AlmanacPage({ date, isToday = false }: { date: string; i
       <h1>Xem ngày tốt xấu <span>{isToday ? 'hôm nay' : 'ngày'} {label}</span></h1>
       <p>Chọn ngày và công việc để xem nhận định, giờ thuận và căn cứ đối chiếu.</p></div><span className="day-timezone">Giờ Việt Nam · UTC+7</span>
     </header>
-    <AlmanacWorkspace key={date} date={date} today={today} isToday={isToday} days={days} assessments={day.assessments}
+    <AlmanacWorkspace version={day.assessmentVersion} alternatives={alternativeDays(date)} key={date} date={date} today={today} isToday={isToday} days={days} assessments={day.assessments}
       previousMonth={isAlmanacDate(previousMonth) ? previousMonth : null} nextMonth={isAlmanacDate(nextMonth) ? nextMonth : null}
       boundary={day.monthBoundary ? `Ngày giao tiết: tháng tiết khí đổi từ ${day.monthBoundary.before} sang ${day.monthBoundary.after} lúc ${formatVietnamDateTime(day.monthBoundary.at)} (giờ Việt Nam). Xem căn cứ trong từng khoảng.` : null}
       overview={<section className="day-sheet" aria-label={`Lịch ngày ${label}`}>

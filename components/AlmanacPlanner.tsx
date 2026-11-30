@@ -8,24 +8,33 @@ import {formatVietnamDate,formatVietnamDateTime,isAlmanacDate} from '@/lib/alman
 import {almanacHref} from '@/lib/almanac-navigation';
 import {SaveAlmanacDate} from './SavedAlmanacDates';
 import {activityVerdict} from '@/lib/almanac-verdict';
+import AlmanacRangePicker from './AlmanacRangePicker';
+import AlmanacMeasurement from './AlmanacMeasurement';
+import AlmanacReport from './AlmanacReport';
+import AlmanacCalendarExport from './AlmanacCalendarExport';
+import {RANGE_PRESETS,rangePreset} from '@/lib/almanac-ranges';
 
 function Reasons({assessment}:{assessment:ActivityAssessment}){
   return <div className="planner-reasons">{assessment.periods.map(p=><div key={p.from}>{assessment.periods.length>1&&<b>{p.from}–{p.to} · Tháng {p.month}</b>}<ul>{p.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>)}</div>;
 }
-export default function AlmanacPlanner({from,to,activity,days,compared,error}:{from:string;to:string;activity:ActivityId;days:PlannerDay[];compared:PlannerDay[];error:string}){
+export default function AlmanacPlanner({from,to,today,activity,days,compared,error}:{today:string;from:string;to:string;activity:ActivityId;days:PlannerDay[];compared:PlannerDay[];error:string}){
   const router=useRouter();
   const[interactive,setInteractive]=useState(false);
   useEffect(()=>setInteractive(true),[]);
+  const[fromText,setFromText]=useState(isAlmanacDate(from)?formatVietnamDate(from):from),[toText,setToText]=useState(isAlmanacDate(to)?formatVietnamDate(to):to);
   const[selected,setSelected]=useState(compared.map(d=>d.date)),[filter,setFilter]=useState<AssessmentStatus|'all'>('recommended'),[message,setMessage]=useState(''),[copyMessage,setCopyMessage]=useState('');
   const visible=days.filter(d=>filter==='all'||d.assessment.status===filter);
   function toggle(date:string){setMessage('');if(selected.includes(date)){setSelected(selected.filter(d=>d!==date));return;}if(selected.length===3){setMessage('Đã chọn 3 ngày. Bỏ một ngày trước khi thêm ngày khác.');return;}setSelected([...selected,date]);}
   function compare(){const query=new URLSearchParams({tu:from,den:to,viec:activity});selected.forEach(date=>query.append('ngay',date));router.push(`/xem-ngay/tim-ngay?${query}#so-sanh`);}
   return <>
+    {!error&&<AlmanacMeasurement contextKey={`${from}:${to}:${activity}`} mode={compared.length>=2?'compare':'search'}/>}
     <form className="day-card planner-search" action="/xem-ngay/tim-ngay" method="get" aria-label="Tìm ngày theo khoảng thời gian">
-      <div className="planner-search-fields"><label>Từ ngày <span>(ngày/tháng/năm)</span><input name="tu" required maxLength={10} inputMode="numeric" placeholder="01/12/2026" defaultValue={isAlmanacDate(from)?formatVietnamDate(from):from}/></label>
-        <label>Đến ngày <span>(ngày/tháng/năm)</span><input name="den" required maxLength={10} inputMode="numeric" placeholder="31/12/2026" defaultValue={isAlmanacDate(to)?formatVietnamDate(to):to}/></label>
+      <div className="planner-presets" aria-label="Chọn nhanh khoảng ngày"><span>Tìm nhanh từ hôm nay</span>{RANGE_PRESETS.map(p=><button type="submit" formNoValidate name="khoang" value={p.id} key={p.id} disabled={!rangePreset(p.id,today)}>{p.label}</button>)}</div>
+      <div className="planner-search-fields"><label>Từ ngày <span>(ngày/tháng/năm)</span><input name="tu" required maxLength={10} inputMode="numeric" placeholder="01/12/2026" value={fromText} onChange={e=>setFromText(e.target.value)}/></label>
+        <label>Đến ngày <span>(ngày/tháng/năm)</span><input name="den" required maxLength={10} inputMode="numeric" placeholder="31/12/2026" value={toText} onChange={e=>setToText(e.target.value)}/></label>
         <label>Việc cần làm<select name="viec" defaultValue={activity}>{(Object.keys(ACTIVITY_RULES) as ActivityId[]).map(id=><option key={id} value={id}>{ACTIVITY_RULES[id].label}</option>)}</select></label>
         <button className="btn" type="submit">Tìm ngày</button></div>
+      <AlmanacRangePicker from={fromText} to={toText} today={today} disabled={!interactive} onApply={(start,end)=>{setFromText(formatVietnamDate(start));setToText(formatVietnamDate(end));}}/>
       {selected.map(date=><input type="hidden" name="ngay" value={date} key={date}/>)}
       <p>Tìm tối đa 93 ngày mỗi lần · Lịch Việt Nam, UTC+7 · Chưa xét tuổi riêng.</p>
       {error&&<p role="alert" className="planner-error">{error}</p>}
@@ -43,7 +52,7 @@ export default function AlmanacPlanner({from,to,activity,days,compared,error}:{f
           <label className="planner-check"><input type="checkbox" aria-label={`So sánh ngày ${formatVietnamDate(d.date)}`} checked={selected.includes(d.date)} onChange={()=>toggle(d.date)} disabled={!interactive||(selected.length===3&&!selected.includes(d.date))}/><span className="day-sr-only">Chọn so sánh</span></label>
           <div className="planner-day-content"><div className="planner-day-heading"><div><h3><Link prefetch={false} href={almanacHref(d.date,activity)}>{formatVietnamDate(d.date)}</Link></h3><p>{d.weekday} · {d.canChi}</p></div><strong className={`planner-verdict is-${d.assessment.status}`} title={ASSESSMENT_LABELS[d.assessment.status]}><span aria-hidden="true">{activityVerdict(activity,d.assessment.status).symbol}</span> {activityVerdict(activity,d.assessment.status).title}</strong></div>
             <p className="planner-lunar">{d.lunar}</p>{d.boundary&&<p className="day-boundary-note">Giao tiết lúc {formatVietnamDateTime(d.boundary)}. Đọc căn cứ theo từng khoảng.</p>}
-            <details className="planner-evidence"><summary>Xem căn cứ</summary><Reasons assessment={d.assessment}/><Link prefetch={false} href={almanacHref(d.date,activity)}>Xem lịch ngày đầy đủ ↗</Link></details>
+            <details className="planner-evidence"><summary>Xem căn cứ</summary><Reasons assessment={d.assessment}/><Link prefetch={false} href={almanacHref(d.date,activity)}>Xem lịch ngày đầy đủ ↗</Link><AlmanacReport date={d.date} activity={activity} version={d.version}/></details>
             <SaveAlmanacDate date={d.date} activity={activity}/>
           </div>
         </article>)}</div>
@@ -59,7 +68,7 @@ export default function AlmanacPlanner({from,to,activity,days,compared,error}:{f
               <div><dt>Giao tiết trong ngày</dt><dd>{d.boundary?formatVietnamDateTime(d.boundary)+' (UTC+7)':'Không đổi tháng tiết khí trong ngày'}</dd></div>
               <div><dt>Giờ hoàng đạo (tham khảo riêng)</dt><dd><ul>{d.hours.map(h=><li key={h}>{h}</li>)}</ul></dd></div></dl>
             <Link prefetch={false} className="planner-link" href={almanacHref(d.date,activity)}>Xem lịch ngày đầy đủ ↗</Link><SaveAlmanacDate date={d.date} activity={activity}/>
-          </article>)}</div><p className="planner-hint">Bộ quy tắc: {compared[0].version}. Giờ hoàng đạo không bảo đảm phù hợp mọi công việc.</p>
+          </article>)}</div><AlmanacCalendarExport entries={compared.map(d=>({date:d.date,activity}))} label="Xuất các ngày so sánh"/><p className="planner-hint">Bộ quy tắc: {compared[0].version}. Giờ hoàng đạo không bảo đảm phù hợp mọi công việc.</p>
         </>}
       </section>
       {selected.length>0&&<div className="planner-selection" aria-label="Ngày đang chọn để so sánh"><div><b>Đã chọn {selected.length}/3 ngày</b><div className="planner-selection-dates">{selected.map(date=><button type="button" key={date} aria-label={`Bỏ ngày ${formatVietnamDate(date)}`} onClick={()=>toggle(date)}>{formatVietnamDate(date)} <span aria-hidden="true">×</span></button>)}</div></div><button className="btn" type="button" disabled={!interactive||selected.length<2} onClick={compare}>So sánh đã chọn</button><p role="status">{message||'Chọn tối đa 3 ngày.'}</p></div>}

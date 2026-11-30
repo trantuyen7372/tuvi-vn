@@ -18,6 +18,45 @@ async function main(){
   assert.equal(validateRange('2024-02-29','2024-02-29'),1);assert.equal(validateRange('2026-01-01','2026-04-03'),93);
   for(const pair of [['2026-02-29','2026-03-01'],['1899-12-31','1900-01-01'],['2100-12-31','2101-01-01'],['2026-02-01','2026-01-01'],['2026-01-01','2026-04-04']])assert.throws(()=>validateRange(...pair));
   pass('Khoảng ngày thật, năm nhuận, thứ tự và giới hạn 93 ngày được kiểm tra trước khi tính');
+  const{rangePreset,parseRangeDate}=require('../lib/almanac-ranges.ts');
+  for(const length of [7,30,90]){const range=rangePreset(String(length),'2026-12-20');assert.equal(validateRange(range.from,range.to),length);}
+  assert.deepEqual(rangePreset('nextMonth','2026-12-20'),{from:'2027-01-01',to:'2027-01-31'});
+  assert.deepEqual(rangePreset('nextMonth','2024-01-31'),{from:'2024-02-01',to:'2024-02-29'});
+  assert.deepEqual(rangePreset('90','2100-12-31'),{from:'2100-12-31',to:'2100-12-31'});
+  assert.equal(rangePreset('nextMonth','2100-12-31'),null);assert.equal(rangePreset('__proto__','2026-12-01'),null);
+  assert.equal(parseRangeDate(' 29/2/2024 '),'2024-02-29');assert.equal(parseRangeDate('29/2/2026'),null);assert.equal(parseRangeDate('2026-12-01'),'2026-12-01');
+  pass('Chọn nhanh đúng 7/30/90 ngày, tháng sau, năm nhuận và giới hạn năm; nhận định dạng Việt Nam');
+  const{alternativeDays}=require('../lib/almanac-planner.ts'),{shiftDate}=require('../lib/almanac-date.ts');
+  const alternatives=alternativeDays('2026-12-31');
+  const future=Array.from({length:90},(_,i)=>getAlmanacDay(shiftDate('2026-12-31',i+1)));
+  for(const activity of Object.keys(alternatives.byActivity)){
+    const expected=future.filter(day=>day.assessments[activity].status==='recommended').slice(0,3).map(day=>day.solarDate);
+    assert.deepEqual(alternatives.byActivity[activity].map(day=>day.date),expected);
+  }
+  assert.ok(alternatives.byActivity.xuatHanh.length>0);assert.ok(alternatives.byActivity.xuatHanh[0].date.startsWith('2027-'));
+  assert.equal(alternativeDays('2100-12-31').searched,0);assert.equal(alternativeDays('2100-12-29').searched,2);
+  pass('Ngày thay thế là 3 ngày thuận gần nhất của từng việc trong 90 ngày, qua tháng/năm và không vượt 2100');
+  const{buildCalendar}=require('../lib/almanac-ical.ts');
+  const entry={date:'2024-03-01',activity:'xuatHanh',note:'Riêng tư, gia đình; đường \\ đi\nBEGIN:VEVENT\nATTENDEE:fake@example.invalid\n'+'Tiếng Việt có dấu 🗓️ '.repeat(10)};
+  const normal=buildCalendar([entry],{now:new Date('2026-11-30T05:06:07Z')});
+  const unfold=value=>value.replace(/\r\n[ \t]/g,'');
+  const calendar=unfold(normal);
+  assert.ok(calendar.startsWith('BEGIN:VCALENDAR\r\n'));assert.ok(calendar.endsWith('END:VCALENDAR\r\n'));
+  assert.ok(calendar.includes('DTSTART;VALUE=DATE:20240301\r\n'));assert.ok(calendar.includes('DTEND;VALUE=DATE:20240302\r\n'));
+  assert.ok(calendar.includes('DTSTAMP:20261130T050607Z'));assert.ok(!calendar.includes('Riêng tư'));assert.ok(!calendar.includes('BEGIN:VALARM'));
+  assert.ok(calendar.includes('CLASS:PRIVATE'));assert.ok(calendar.includes('TRANSP:TRANSPARENT'));assert.ok(!calendar.includes('METHOD:REQUEST'));
+  const withNotes=buildCalendar([entry,entry,{date:'2024-03-02',activity:'cuoiHoi'}],{includeNotes:true,reminderDays:1});
+  assert.equal((unfold(withNotes).match(/^BEGIN:VEVENT$/gm)||[]).length,2);
+  assert.equal((unfold(withNotes).match(/^BEGIN:VALARM$/gm)||[]).length,2);
+  assert.ok(unfold(withNotes).includes('TRIGGER;VALUE=DATE-TIME:20240229T020000Z'));
+  assert.ok(unfold(withNotes).includes('Riêng tư\\, gia đình\\; đường \\\\ đi\\nBEGIN:VEVENT'));
+  assert.ok(!unfold(withNotes).includes('\r\nATTENDEE:'));
+  for(const line of withNotes.split('\r\n'))assert.ok(Buffer.byteLength(line,'utf8')<=75,line);
+  assert.equal(withNotes.replaceAll('\r\n','').includes('\n'),false);
+  assert.ok(unfold(buildCalendar([{date:'2100-12-31',activity:'xuatHanh'}])).includes('DTEND;VALUE=DATE:21010101'));
+  for(const invalid of [[],[{date:'2026-02-30',activity:'xuatHanh'}],[{date:'2026-12-01',activity:'all'}]])assert.throws(()=>buildCalendar(invalid));
+  assert.throws(()=>buildCalendar([entry],{reminderDays:2}));
+  pass('File .ics: cả ngày không lệch múi giờ, nhắc đúng 09:00 Việt Nam, UTF-8 75 byte, chống chèn dòng và ghi chú chỉ xuất khi chọn');
   const rows=searchDays('2026-12-01','2026-12-31','xuatHanh');assert.equal(rows.length,31);
   rows.forEach((row,i)=>{assert.equal(row.date,`2026-12-${String(i+1).padStart(2,'0')}`);assert.deepEqual(row.assessment,getAlmanacDay(row.date).assessments.xuatHanh);});
   assert.ok(rows.some(r=>r.boundary&&r.assessment.periods.length===2));

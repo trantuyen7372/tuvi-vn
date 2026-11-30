@@ -1,8 +1,9 @@
 import {createHash,randomBytes} from 'node:crypto';
 import {all,get,run,transaction} from './commerce/db';
+import {ALMANAC_EVENTS,type AlmanacEvent} from './almanac-events';
 
 export const FUNNEL_EVENTS=['visit','chart_created','preview_view','pricing_view','order_created','purchase','reading_opened'] as const;
-export type FunnelEvent=typeof FUNNEL_EVENTS[number];
+export type FunnelEvent=typeof FUNNEL_EVENTS[number]|AlmanacEvent;
 export const FUNNEL_SOURCES=['direct','google','facebook','tiktok','zalo','email','other'] as const;
 export type FunnelSource=typeof FUNNEL_SOURCES[number];
 const sessionMs=30*60000,retentionMs=90*86400000;
@@ -67,4 +68,25 @@ export function funnelReport(start:number,end:number) {
   const products=all<{product:string;paidOrders:number;net:number}>(`SELECT product,COUNT(*) paidOrders,COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) net
     FROM orders WHERE provider='payos' AND amount>0 AND status IN ('paid','refunded') AND paid_at BETWEEN ? AND ? GROUP BY product`,start,end);
   return {enabled:process.env.FUNNEL_ANALYTICS_ENABLED!=='0',retentionDays:90,steps,sources,payments,products};
+}
+
+
+export function almanacReport(start:number,end:number){
+  pruneFunnel();
+  const rows=all<{event:AlmanacEvent;visits:number}>(`SELECT e.event,COUNT(*) visits FROM funnel_events e JOIN funnel_visits v ON v.id=e.visit_id WHERE v.created BETWEEN ? AND ? AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export') GROUP BY e.event`,start,end);
+  const steps=ALMANAC_EVENTS.map(event=>({event,visits:rows.find(row=>row.event===event)?.visits||0}));
+  const sources=all<{source:FunnelSource;visits:number;searches:number;compares:number;saves:number;exports:number}>(`SELECT v.source,COUNT(*) visits,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_search')) searches,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_compare')) compares,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_save')) saves,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_export')) exports
+    FROM funnel_visits v WHERE v.created BETWEEN ? AND ? AND EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')) GROUP BY v.source ORDER BY visits DESC`,start,end);
+  const days=all<{day:string;visits:number;searches:number;compares:number;saves:number;exports:number}>(`SELECT strftime('%Y-%m-%d',v.created/1000,'unixepoch','+7 hours') day,COUNT(*) visits,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_search')) searches,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_compare')) compares,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_save')) saves,
+    SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_export')) exports
+    FROM funnel_visits v WHERE v.created BETWEEN ? AND ? AND EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')) GROUP BY day ORDER BY day DESC`,start,end);
+  const sessions=get<{n:number}>(`SELECT COUNT(DISTINCT e.visit_id) n FROM funnel_events e JOIN funnel_visits v ON v.id=e.visit_id WHERE v.created BETWEEN ? AND ? AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')`,start,end)!.n;
+  return {enabled:process.env.FUNNEL_ANALYTICS_ENABLED!=='0',retentionDays:90,sessions,steps,sources,days};
 }

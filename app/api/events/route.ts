@@ -3,7 +3,7 @@ import {sameOrigin,limit,privateHeaders} from '@/lib/commerce/security';
 import {clientKey} from '@/lib/customers/auth';
 import {FUNNEL_SOURCES,measurementAllowed,startVisit,milestone,type FunnelSource,type FunnelEvent} from '@/lib/funnel';
 export const runtime='nodejs';
-const clientEvents=new Set(['visit','chart_created','preview_view','pricing_view']);
+const clientEvents=new Set(['visit','chart_created','preview_view','pricing_view','almanac_view','almanac_search','almanac_compare','almanac_export']);
 
 export async function POST(req:Request) {
   try {

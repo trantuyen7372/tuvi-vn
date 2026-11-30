@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { money,PRODUCTS } from '@/lib/commerce/config';
 import FunnelDashboard from './FunnelDashboard';
 import AdminShell from './AdminShell';
+import AdminAlmanac from './AdminAlmanac';
 import type {funnelReport} from '@/lib/funnel';
 interface AdminOrder { id: string; code: number; email: string; product: string; amount: number; status: string; remaining: number; provider: string; created: number; reading_tokens: string | null }
 interface Payment { id: string; order_code: number; amount: number; reason: string }
@@ -40,6 +41,7 @@ export default function AdminPanel({mfaRequired=false}:{mfaRequired?:boolean}={}
         <button className="btn self-end" onClick={()=>void load()}>Áp dụng</button><a className="btn-outline self-end" href={`/api/admin?${query}&format=csv`}>Xuất CSV</a>
         <button className="btn-outline self-end" onClick={async()=>{await fetch('/api/admin/session',{method:'DELETE'});setData(undefined);}}>Đăng xuất</button></div>
       <div id="admin-overview" className="admin-overview"><FunnelDashboard report={data.funnel}/></div>
+      <AdminAlmanac onUnauthorized={()=>setData(undefined)}/>
       {data.paymentConfiguration&&<section id="admin-payments" className="admin-section"><h2>Kết nối thanh toán PayOS</h2>
         <p className="mt-2">{data.paymentConfiguration.enabled?'Đang bật nhận thanh toán.':'Đang tắt nhận thanh toán.'} Kênh: {data.paymentConfiguration.provider==='payos'?'PayOS':'Mô phỏng'}.</p>
         <ul className="admin-payments-checks">{data.paymentConfiguration.checks.map(check=><li key={check.field}>{check.configured?'✓ Đã cấu hình':'○ Còn thiếu'}: {check.label} <code>({check.field})</code></li>)}</ul>

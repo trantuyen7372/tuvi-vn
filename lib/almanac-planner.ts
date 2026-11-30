@@ -1,8 +1,9 @@
-import { getAlmanacDay } from './almanac';
-import { isAlmanacDate, shiftDate } from './almanac-date';
+import { getAlmanacDay, type AlmanacDay } from './almanac';
+import { isAlmanacDate, shiftDate, MAX_DATE } from './almanac-date';
 import { ACTIVITY_RULES, type ActivityId, type ActivityAssessment } from './almanac-activities';
 
-export const MAX_SEARCH_DAYS = 93;
+import { validateRange } from './almanac-ranges';
+export { MAX_SEARCH_DAYS, validateRange } from './almanac-ranges';
 export interface PlannerDay {
   date: string; weekday: string; lunar: string; canChi: string;
   assessment: ActivityAssessment; hours: string[]; boundary: string | null; version: string;
@@ -10,16 +11,11 @@ export interface PlannerDay {
 export function isActivity(value: unknown): value is ActivityId {
   return typeof value === 'string' && Object.hasOwn(ACTIVITY_RULES,value);
 }
-export function validateRange(from: string, to: string) {
-  if (!isAlmanacDate(from) || !isAlmanacDate(to)) throw Error('Nhập ngày có thật trong khoảng năm 1900–2100.');
-  if (from > to) throw Error('Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.');
-  const count = Math.round((Date.parse(to+'T12:00:00Z')-Date.parse(from+'T12:00:00Z'))/86400000)+1;
-  if (count > MAX_SEARCH_DAYS) throw Error(`Mỗi lần tìm tối đa ${MAX_SEARCH_DAYS} ngày. Hãy chia thành khoảng ngắn hơn.`);
-  return count;
-}
 export function plannerDay(date: string, activity: ActivityId): PlannerDay {
-  const day=getAlmanacDay(date);
-  return {date,weekday:day.dayOfWeek,lunar:day.lunarFullText,canChi:day.canChiDay,
+  return toPlannerDay(getAlmanacDay(date),activity);
+}
+function toPlannerDay(day:AlmanacDay,activity:ActivityId):PlannerDay{
+  return {date:day.solarDate,weekday:day.dayOfWeek,lunar:day.lunarFullText,canChi:day.canChiDay,
     assessment:day.assessments[activity],hours:day.gioHoangDao.map(h=>`${h.branch} ${h.branch==='Tý'?'00:00–01:00 và 23:00–24:00':h.timeRange}`),
     boundary:day.monthBoundary?.at || null,version:day.assessmentVersion};
 }
@@ -33,4 +29,20 @@ export function comparisonDates(value: unknown): string[] {
   if (!Array.isArray(dates) || dates.length>3 || dates.some(d=>typeof d!=='string'||!isAlmanacDate(d)))
     throw Error('Chọn tối đa 3 ngày có thật để so sánh.');
   return [...new Set(dates)] as string[];
+}
+
+export interface AlternativeDays { until:string; searched:number; byActivity:Record<ActivityId,PlannerDay[]> }
+/** One bounded pass for all activities; no score and no partial-day positives. */
+export function alternativeDays(date:string):AlternativeDays{
+  if(!isAlmanacDate(date))throw Error('Ngày không hợp lệ.');
+  const ids=Object.keys(ACTIVITY_RULES) as ActivityId[];
+  const byActivity=Object.fromEntries(ids.map(id=>[id,[]])) as unknown as Record<ActivityId,PlannerDay[]>;
+  const until=shiftDate(date,90)>MAX_DATE?MAX_DATE:shiftDate(date,90);
+  let searched=0;
+  for(let current=shiftDate(date,1);current<=until;current=shiftDate(current,1)){
+    const day=getAlmanacDay(current);searched++;
+    for(const id of ids)if(byActivity[id].length<3&&day.assessments[id].status==='recommended')byActivity[id].push(toPlannerDay(day,id));
+    if(ids.every(id=>byActivity[id].length===3))break;
+  }
+  return {until,searched,byActivity};
 }

@@ -1,7 +1,7 @@
 import {money} from '@/lib/commerce/config';
-import type {FunnelEvent,FunnelSource,funnelReport} from '@/lib/funnel';
+import type {FunnelSource,funnelReport} from '@/lib/funnel';
 type Report=ReturnType<typeof funnelReport>;
-const labels:Record<FunnelEvent,string>={visit:'Vào website',chart_created:'Lập lá số',preview_view:'Xem phần đọc thử',pricing_view:'Xem bảng giá',order_created:'Tạo đơn',purchase:'Thanh toán được xác nhận',reading_opened:'Mở bài hoàn chỉnh'};
+const labels:Record<Report['steps'][number]['event'],string>={visit:'Vào website',chart_created:'Lập lá số',preview_view:'Xem phần đọc thử',pricing_view:'Xem bảng giá',order_created:'Tạo đơn',purchase:'Thanh toán được xác nhận',reading_opened:'Mở bài hoàn chỉnh'};
 const sources:Record<FunnelSource,string>={direct:'Trực tiếp / nội bộ',google:'Google',facebook:'Facebook',tiktok:'TikTok',zalo:'Zalo',email:'Email',other:'Nguồn khác'};
 const products:Record<string,string>={single:'1 lá số',family:'Gia đình',deep:'Chuyên sâu'};
 

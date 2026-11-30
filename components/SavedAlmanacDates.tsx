@@ -1,12 +1,13 @@
 'use client';
 import './saved-almanac.css';
-import {useEffect,useState} from 'react';
+import {useEffect,useId,useState} from 'react';
 import Link from 'next/link';
 import type {SavedDate} from '@/lib/customers/saved-dates';
 import {ACTIVITY_RULES,type ActivityId} from '@/lib/almanac-activities';
 import {formatVietnamDate} from '@/lib/almanac-date';
 import {almanacHref} from '@/lib/almanac-navigation';
 import {AUTH_CHANGED,AUTH_STORAGE_KEY} from '@/lib/customers/client';
+import AlmanacCalendarExport from './AlmanacCalendarExport';
 
 export const SAVED_DATES_CHANGED='tuvi:saved-dates-changed';
 async function request(method='GET',body?:unknown){
@@ -17,6 +18,7 @@ async function request(method='GET',body?:unknown){
   return result;
 }
 export function SaveAlmanacDate({date,activity}:{date:string;activity:ActivityId}){
+  const noteId=useId();
   const[ready,setReady]=useState(false),[guest,setGuest]=useState(false),[note,setNote]=useState(''),[saved,setSaved]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[next,setNext]=useState(almanacHref(date,activity));
   useEffect(()=>{setNext(window.location.pathname+window.location.search+window.location.hash);},[]);
   async function load(){
@@ -31,7 +33,7 @@ export function SaveAlmanacDate({date,activity}:{date:string;activity:ActivityId
         e.preventDefault();setBusy(true);setError('');setMessage('');
         try{const data=await request('POST',{date,activity,note});if(!data){setGuest(true);return;}setSaved(true);setNote(data.saved.note);setMessage('Đã lưu ngày và ghi chú riêng tư.');window.dispatchEvent(new Event(SAVED_DATES_CHANGED));}
         catch(e){setError((e as Error).message);}finally{setBusy(false);}
-      }}><label>Ghi chú riêng tư<textarea maxLength={500} rows={3} value={note} onChange={e=>setNote(e.target.value)} placeholder="Ví dụ: Trao đổi với gia đình trước khi chốt"/></label><small>{note.length}/500 ký tự · {ACTIVITY_RULES[activity].label}</small><button className="btn-outline" disabled={busy}>{busy?'Đang lưu…':saved?'Cập nhật ghi chú':'Lưu vào tài khoản'}</button></form>}
+      }}><label htmlFor={noteId}>Ghi chú riêng tư</label><textarea id={noteId} maxLength={500} rows={3} value={note} onChange={e=>setNote(e.target.value)} placeholder="Ví dụ: Trao đổi với gia đình trước khi chốt"/><small>{note.length}/500 ký tự · {ACTIVITY_RULES[activity].label}</small><button className="btn-outline" disabled={busy}>{busy?'Đang lưu…':saved?'Cập nhật ghi chú':'Lưu vào tài khoản'}</button></form>}
       {error&&<p role="alert">{error} <button type="button" onClick={()=>void load()}>Thử lại</button></p>}{message&&<p role="status">{message}</p>}
     </div>
   </details>;
@@ -47,10 +49,12 @@ export default function SavedAlmanacDates(){
     <p className="mt-3 text-sm">Ghi chú chỉ hiển thị trong tài khoản của bạn. Khi mở lại, kết quả dùng bộ quy tắc hiện hành.</p>
     {loading?<p role="status">Đang tải ngày đã lưu…</p>:guest?<p><Link href="/dang-nhap?next=%2Ftai-khoan">Đăng nhập để xem ngày đã lưu</Link>.</p>:!dates.length&&<p className="mt-3">Chưa lưu ngày nào. Tìm một công việc và chọn “Lưu ngày & ghi chú”.</p>}
     {error&&<p role="alert">{error} <button type="button" onClick={()=>void load()}>Thử lại</button></p>}{message&&<p role="status">{message}</p>}
+    <AlmanacCalendarExport entries={dates} label="Xuất tất cả ngày đã lưu"/>
     <div className="mt-4 grid gap-4 md:grid-cols-2">{dates.map(d=><article key={d.id} className="min-w-0 rounded-lg border border-[#e2e7e3] p-4">
       <h3 className="font-bold"><Link href={almanacHref(d.date,d.activity)}>{formatVietnamDate(d.date)} · {ACTIVITY_RULES[d.activity].label}</Link></h3>
       <p className="my-3 whitespace-pre-wrap break-words text-sm">{d.note||'Chưa có ghi chú.'}</p>
       <div className="flex flex-wrap items-center gap-4"><Link className="underline" href={almanacHref(d.date,d.activity)}>Xem ngày</Link><Link className="underline" href={`/xem-ngay/tim-ngay?viec=${d.activity}&ngay=${d.date}#so-sanh`}>Đưa vào so sánh</Link></div>
+      <AlmanacCalendarExport entries={[d]}/>
       <SaveAlmanacDate date={d.date} activity={d.activity}/>
       <button type="button" className="mt-3 text-sm text-son underline" disabled={busy} onClick={async()=>{if(!confirm('Xóa ngày và ghi chú đã lưu này?'))return;setBusy(true);setMessage('');try{const data=await request('DELETE',{id:d.id});if(!data){setGuest(true);setDates([]);return;}setMessage('Đã xóa ngày và ghi chú.');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Xóa ngày đã lưu</button>
     </article>)}</div>

@@ -1,6 +1,7 @@
 import {customer} from '@/lib/customers/auth';
 import {body,json,failure} from '@/lib/commerce/http';
 import {sameOrigin,limit} from '@/lib/commerce/security';
+import {milestone,safelyMeasure,safeVisitForRequest} from '@/lib/funnel';
 import {savedDates,saveDate,deleteSavedDate} from '@/lib/customers/saved-dates';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -9,7 +10,8 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
   try{sameOrigin(req);const c=customer(req);if(!c)return json({error:'Vui lòng đăng nhập để lưu ngày.'},401);
-    limit(`saved-dates:${c.id}`,120,3600000);return json({saved:saveDate(c.id,await body(req))});
+    limit(`saved-dates:${c.id}`,120,3600000);const saved=saveDate(c.id,await body(req));
+    safelyMeasure(()=>milestone(safeVisitForRequest(req),'almanac_save'));return json({saved});
   }catch(e){return failure(e);}
 }
 export async function DELETE(req:Request){

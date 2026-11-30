@@ -1,4 +1,5 @@
-type ClientEvent='visit'|'chart_created'|'preview_view'|'pricing_view';
+import type {AlmanacEvent} from './almanac-events';
+type ClientEvent='visit'|'chart_created'|'preview_view'|'pricing_view'|Exclude<AlmanacEvent,'almanac_save'>;
 let pending:Promise<void>|undefined;
 let startedAt=0;
 function optedOut() {

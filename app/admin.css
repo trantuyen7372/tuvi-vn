@@ -106,3 +106,43 @@ body:has(.admin-workspace)>header,body:has(.admin-workspace)>footer { display: n
 @media (max-width:800px) { .admin-dashboard { grid-template-columns: minmax(0,1fr); gap: 22px; } .admin-sidebar { position: static; padding: 10px; } .admin-sidebar-heading { padding: 5px 5px 12px; } .admin-sidebar nav { display: flex; overflow-x: auto; } .admin-sidebar nav a { flex-shrink: 0; } .admin-back-link,.admin-sidebar-note { display: none; } .admin-section,.admin-overview>section { padding: 20px; } .admin-login { margin: 28px auto; } .admin-login-grid { grid-template-columns: 1fr; } .admin-login-brand { padding: 30px; } .admin-login-brand h2 { font-size: 28px; } .admin-login-mark { margin-bottom: 22px; } .admin-login-brand ul,.admin-login-footnote { display: none; } .admin-login-form { padding: 30px; } }
 @media (max-width:480px) { .admin-dashboard { padding: 20px 12px; } .admin-content { gap: 18px; } .admin-filters { gap: 10px; padding: 14px; } .admin-filters>label { flex-basis: 100%; } .admin-section,.admin-overview>section { padding: 16px; } .admin-payments-checks,.admin-coupon-list { grid-template-columns: 1fr; } .admin-login { padding: 0 12px; } .admin-login-form,.admin-login-brand { padding: 26px; } }
 @media (prefers-reduced-motion:reduce) { .admin-workspace * { scroll-behavior: auto!important; transition: none!important; } }
+
+.admin-almanac-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:20px 0 24px; }
+.admin-almanac-filters>div { flex:1 1 175px; min-width:0; }
+.admin-almanac-filters label { display:block; font-size:11px; color:#6f7c8b; margin-bottom:6px; }
+.admin-almanac-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.admin-almanac-heading h3 { font-size:16px; }
+.admin-almanac-heading p { color:#7c8798; font-size:12px; margin-top:5px; }
+.admin-almanac-heading>b { font-size:32px; font-weight:650; color:#9b1c1c; }
+.admin-almanac-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:20px 0 14px; padding:0; list-style:none; }
+.admin-almanac-steps li { padding:14px; border:1px solid #e5e9ee; border-radius:10px; background:#fafbfc; }
+.admin-almanac-steps li>div { display:grid; gap:7px; font-size:12px; }
+.admin-almanac-steps b { color:#273244; font-size:18px; }
+.admin-almanac-steps small { font-size:12px; color:#7c8798; font-weight:400; }
+.admin-almanac-steps progress { display:block; appearance:none; width:100%; height:6px; margin-top:10px; border:0; border-radius:6px; overflow:hidden; background:#eee6e1; }
+.admin-almanac-steps progress::-webkit-progress-bar { background:#eee6e1; }.admin-almanac-steps progress::-webkit-progress-value { background:#9b1c1c; }.admin-almanac-steps progress::-moz-progress-bar { background:#9b1c1c; }
+.admin-almanac-caption { color:#7c8798; font-size:11px; line-height:1.8; margin:12px 0; }
+.admin-almanac-breakdown { margin-top:16px; }.admin-almanac-breakdown summary,.admin-issue-snapshot summary { cursor:pointer; padding:8px 0; color:#6d5146; font-weight:500; font-size:12px; }
+.admin-almanac-table { max-width:100%; overflow-x:auto; margin-top:12px; }
+.admin-almanac-table table { width:100%; min-width:480px; text-align:left; border-collapse:collapse; font-size:12px; }
+.admin-almanac-table :is(th,td) { padding:10px 12px; border-bottom:1px solid #e8ecf0; white-space:nowrap; }
+.admin-issue-heading { margin-top:28px; padding-top:24px; border-top:1px solid #e5e9ee; }
+.admin-issue-heading h3 { font-size:16px; }.admin-issue-heading>div { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.admin-issue-heading span { padding:5px 9px; border:1px solid #e2e7ed; border-radius:5px; font-size:11px; }
+.admin-issue-list { display:grid; gap:16px; margin:18px 0; }
+.admin-almanac-issue { min-width:0; border:1px solid #e0e6ed; border-radius:12px; padding:18px; }
+.admin-almanac-issue header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; }
+.admin-almanac-issue header p { color:#7c8798; font-size:11px; margin-top:5px; }
+.admin-issue-status { display:inline-block; padding:5px 9px; border-radius:6px; background:#edf2f9; color:#4b668a; font-size:11px; }
+.admin-issue-status.is-reviewing { background:#fff6df; color:#886d25; }.admin-issue-status.is-resolved { background:#eaf5ee; color:#30664b; }.admin-issue-status.is-dismissed { background:#eef0f3; color:#657283; }
+.admin-almanac-message { white-space:pre-wrap; overflow-wrap:anywhere; margin:18px 0; color:#3f4e5f; font-size:13px; }
+.admin-almanac-issue a { color:#9b1c1c; text-decoration:underline; text-underline-offset:3px; font-size:12px; }
+.admin-almanac-context { display:flex; flex-wrap:wrap; gap:6px 16px; margin:14px 0; font-size:10px; color:#7c8798; overflow-wrap:anywhere; }
+.admin-issue-snapshot { margin:12px 0; padding:10px 14px; background:#f8fafb; border-radius:8px; font-size:12px; }
+.admin-issue-snapshot h4 { font-weight:600; margin:12px 0 8px; }.admin-issue-snapshot b { font-weight:500; }.admin-issue-snapshot ul { list-style:disc; padding-left:20px; margin:6px 0 14px; }
+.admin-issue-review { display:grid; gap:7px; margin-top:18px; }
+.admin-issue-review label { display:block; color:#6a7787; font-size:11px; font-weight:500; }.admin-issue-review textarea { resize:vertical; min-height:90px; }
+.admin-issue-review p { color:#7c8798; font-size:11px; margin:3px 0 8px; }.admin-issue-review button { justify-self:start; }
+.admin-issue-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:11px; color:#7c8798; }
+.admin-almanac :is(summary,textarea,select,input,button):focus-visible { outline:3px solid #b48a58; outline-offset:3px; }
+@media(max-width:600px){.admin-almanac-issue{padding:14px}.admin-almanac-filters>div,.admin-almanac-filters>button{flex-basis:100%}.admin-almanac-steps{grid-template-columns:1fr}.admin-issue-pagination{justify-content:center}}

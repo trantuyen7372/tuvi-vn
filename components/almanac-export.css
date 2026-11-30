@@ -1,0 +1,11 @@
+.almanac-export { margin-top:14px; font-size:.875rem; }
+.almanac-export summary { cursor:pointer; color:#982e2b; font-weight:500; min-height:38px; padding-block:7px; }
+.almanac-export>div { padding:16px; border:1px solid #dce4de; background:#f8faf8; border-radius:8px; min-width:0; }
+.almanac-export p { margin:0 0 12px; overflow-wrap:anywhere; }
+.almanac-export label { display:block; font-weight:500; }
+.almanac-export select { width:100%; max-width:390px; display:block; margin:7px 0 14px; padding:9px; border:1px solid #cdd6ce; border-radius:6px; background:#fff; font:inherit; min-height:44px; }
+.almanac-export small { display:block; margin-top:12px; color:#65716c; font-size:.75rem; }
+.almanac-export .almanac-export-notes { display:flex; align-items:flex-start; gap:8px; margin-bottom:16px; }
+.almanac-export-notes input { width:18px; height:18px; margin-top:3px; accent-color:#982e2b; flex-shrink:0; }
+.almanac-export :is(summary,select,input):focus-visible { outline:3px solid #a16f38; outline-offset:3px; }
+.almanac-export [role=status],.almanac-export [role=alert] { margin:12px 0 0; }

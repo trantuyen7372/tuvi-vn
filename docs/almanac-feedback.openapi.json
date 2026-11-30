@@ -1,0 +1,549 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Almanac reports and administration",
+    "version": "1.0.0",
+    "description": "See almanac-feedback-api.md for retention, first-touch session attribution and feedback moderation semantics."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3100",
+      "description": "Local development"
+    }
+  ],
+  "paths": {
+    "/api/almanac/reports": {
+      "post": {
+        "operationId": "submitAlmanacReport",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match configured SITE_URL"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success; no-store and noindex",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "duplicate"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success; no-store and noindex",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "duplicate"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/almanac": {
+      "get": {
+        "operationId": "getAlmanacAdministration",
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "reviewing",
+                "resolved",
+                "dismissed"
+              ],
+              "default": "open"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; no-store and noindex",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "analytics",
+                    "reports",
+                    "retentionDays"
+                  ],
+                  "properties": {
+                    "analytics": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Session counts only; no reported dates, text or notes"
+                    },
+                    "reports": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "total",
+                        "page",
+                        "pageSize",
+                        "counts"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 20,
+                          "items": {
+                            "$ref": "#/components/schemas/Report"
+                          }
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "pageSize": {
+                          "const": 20
+                        },
+                        "counts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    },
+                    "retentionDays": {
+                      "const": 180
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "reviewAlmanacReport",
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match configured SITE_URL"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success; no-store and noindex",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected request with private JSON error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "tuvi_admin"
+      }
+    },
+    "schemas": {
+      "ReportSubmission": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "submissionId",
+          "date",
+          "activity",
+          "version",
+          "category",
+          "message"
+        ],
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Real date between 1900-01-01 and 2100-12-31"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "all",
+              "khaiTruong",
+              "cuoiHoi",
+              "xuatHanh",
+              "dongTho",
+              "nhapTrach",
+              "giaoDich",
+              "cauTai"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]{1,80}$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "lunar",
+              "assessment",
+              "hours",
+              "display",
+              "other"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1500
+          },
+          "sourceUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional empty string or HTTP(S) URL without credentials"
+          },
+          "website": {
+            "type": "string",
+            "const": ""
+          }
+        }
+      },
+      "ReportReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "note",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "reviewing",
+              "resolved",
+              "dismissed"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "At least 10 trimmed characters when resolved or dismissed"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "activity",
+          "shown_version",
+          "rule_version",
+          "category",
+          "message",
+          "source_url",
+          "snapshot",
+          "status",
+          "review_note",
+          "revision",
+          "created",
+          "updated"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "all",
+              "khaiTruong",
+              "cuoiHoi",
+              "xuatHanh",
+              "dongTho",
+              "nhapTrach",
+              "giaoDich",
+              "cauTai"
+            ]
+          },
+          "shown_version": {
+            "type": "string"
+          },
+          "rule_version": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "lunar",
+              "assessment",
+              "hours",
+              "display",
+              "other"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "object",
+            "description": "Server-computed lunar date, day pillar, assessments and term boundary at receipt"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "reviewing",
+              "resolved",
+              "dismissed"
+            ]
+          },
+          "review_note": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          },
+          "updated": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          }
+        }
+      }
+    }
+  }
+}

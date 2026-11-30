@@ -1,3 +1,4 @@
+import {ALMANAC_ASSESSMENT_VERSION} from './almanac-version';
 import { Solar, LunarUtil } from 'lunar-typescript';
 import { vietnamLunar, julianDay, solarTerm, sourcePeriods, mod, isAlmanacDate } from './vietnamese-calendar';
 import { STAR_NAMES, PENG_ZU_STEMS, PENG_ZU_BRANCHES, TRAVEL_HOURS, tabooDays, khongMinhDay } from './almanac-rules';
@@ -466,7 +467,7 @@ export function getAlmanacDay(dateStr: string): AlmanacDay {
     khongMinh: khongMinhDay(lunar.day, lunar.month),
     travelHours: BRANCH_ORDER.map((b,i) => ({ branch: b, timeRange: HOUR_RANGES[b], ...TRAVEL_HOURS[mod(lunar.month + lunar.day + i - 2, 6)] })),
     assessments, sourcePeriods: periods, sourceMonth: translatePillar(sourceNoonMonth),
-    assessmentVersion: 'yi-ji-6tail-1.8.6-v2',
+    assessmentVersion: ALMANAC_ASSESSMENT_VERSION,
     monthBoundary: monthPeriods.boundary ? { at: monthPeriods.boundary.at, before: translatePillar(monthPeriods.boundary.before), after: translatePillar(monthPeriods.boundary.after) } : null,
     activityReasons: [`Bảng nên/kiêng: lunar-typescript 1.8.6; Can Chi ngày ${canChiDay}, tháng tiết khí ${translatePillar(sourceNoonMonth)}.`,
       ...taboos.map(t => `${t.name}: ${t.description}`)],

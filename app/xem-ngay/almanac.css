@@ -367,3 +367,46 @@
   .day-verdict .day-activity-select select { font-size:.9375rem; }
   .planner-verdict { font-size:.875rem; }
 }
+
+.planner-presets { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:18px; margin-bottom:18px; border-bottom:1px solid var(--day-line); }
+.planner-presets>span { font-size:.8125rem; color:var(--day-muted); margin-right:4px; }
+.planner-presets button { border:1px solid #d6dfd8; border-radius:6px; padding:8px 12px; min-height:40px; font-size:.8125rem; font-weight:500; background:#fff; color:#465b4d; }
+.planner-presets button:hover { border-color:#982e2b; color:#982e2b; background:#fff7f5; }
+.planner-range-picker { margin-top:15px; }
+.planner-picker-toggle { min-height:40px; padding:8px 12px; border:1px solid #d6dfd8; border-radius:6px; background:#f8faf8; color:#495f50; font-size:.8125rem; }
+.planner-picker-toggle span { margin-left:20px; }
+.planner-picker-panel { max-width:440px; margin-top:12px; border:1px solid #dce4de; border-radius:10px; padding:18px; background:#fff; }
+.planner-picker-targets { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.planner-picker-targets button { padding:9px; border:1px solid #d6dfd8; border-radius:6px; background:#fff; font-size:.75rem; text-align:left; color:#65716c; }
+.planner-picker-targets button[aria-pressed=true] { border-color:#982e2b; background:#fff7f5; }
+.planner-picker-targets b { display:block; font-size:.875rem; margin-top:4px; color:#26332f; }
+.planner-picker-instruction { font-size:.75rem; color:#65716c; margin:12px 0; }
+.planner-picker-month { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 10px; }
+.planner-picker-month h3 { margin:0; font-size:.9375rem; font-weight:600; }
+.planner-picker-month button { width:38px; height:38px; border:1px solid #d6dfd8; border-radius:6px; background:#fff; font-size:1.35rem; }
+.planner-picker-week,.planner-picker-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
+.planner-picker-week { font-size:.75rem; color:#65716c; margin-bottom:6px; }
+.planner-picker-days button { min-height:40px; border:1px solid transparent; border-radius:5px; background:#fff; font-size:.875rem; font-variant-numeric:tabular-nums; color:#26332f; }
+.planner-picker-days button:hover { border-color:#b68b82; }
+.planner-picker-days .is-in-range { background:#f9eeeb; }
+.planner-picker-days .is-endpoint { color:#fff; background:#982e2b; }
+.planner-picker-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:16px; }
+.day-verdict .day-alternatives { margin-top:20px; padding-top:16px; }
+.day-alternatives h3 { font-size:.9375rem; font-weight:600; margin-bottom:6px; }
+.day-alternatives>p { font-size:.8125rem; color:#65716c; margin:0 0 12px; }
+.day-alternatives>.day-alternative-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.day-alternatives .day-alternative-list a { display:block; min-width:0; margin:0; padding:12px; background:#f1f8f3; border:1px solid #cddfd3; color:#285c40; border-radius:7px; text-decoration:none; }
+.day-alternative-list b { display:block; font-size:.875rem; font-weight:600; }
+.day-alternative-list span { display:block; font-size:.75rem; color:#607267; margin-top:3px; }
+.day-alternative-list small { display:block; font-size:.75rem; line-height:1.65; color:#435f4d; margin-top:8px; overflow-wrap:anywhere; }
+.day-alternatives .day-alternative-empty { padding:12px; border:1px solid #e0e5e0; border-radius:6px; background:#fafbfa; }
+@media(max-width:600px) {
+  .planner-presets>span { flex-basis:100%; }
+  .planner-presets button { flex:1 1 42%; }
+  .planner-picker-panel { padding:12px; }
+  .planner-picker-days button { min-height:36px; }
+  .planner-picker-actions>* { flex:1; padding-inline:8px; font-size:.8125rem; }
+  .day-alternatives>.day-alternative-list { grid-template-columns:1fr; }
+  .day-alternatives .day-alternative-list a { display:grid; grid-template-columns:1fr auto; gap:3px 10px; padding:10px 12px; }
+  .day-alternative-list small { grid-column:1/-1; margin-top:3px; }
+}

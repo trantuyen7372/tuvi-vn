@@ -11,6 +11,8 @@ import { formatVietnamDate, isAlmanacDate, shiftDate, MAX_DATE } from '@/lib/alm
 import AlmanacCalendar, { type CalendarDay } from './AlmanacCalendar';
 import AlmanacDatePicker from './AlmanacDatePicker';
 import AlmanacVerdict from './AlmanacVerdict';
+import AlmanacMeasurement from './AlmanacMeasurement';
+import type {AlternativeDays} from '@/lib/almanac-planner';
 
 const STATUS_COPY: Record<AssessmentStatus, string> = {
   recommended: 'Bảng nguồn ghi thuận cho công việc này, không có ý kiến trái ngược trong các điều kiện đang xét.',
@@ -25,8 +27,8 @@ function Reasons({ assessment }: { assessment: ActivityAssessment }) {
   </div>)}</div>;
 }
 
-export default function AlmanacWorkspace({ date, today, isToday, days, previousMonth, nextMonth, assessments, boundary, overview, quickInfo }: {
-  date: string; today: string; isToday: boolean; days: CalendarDay[];
+export default function AlmanacWorkspace({ date, today, isToday, days, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version }: {
+  date: string; today: string; isToday: boolean; days: CalendarDay[]; alternatives: AlternativeDays; version:string;
   previousMonth: string | null; nextMonth: string | null;
   assessments: AlmanacDay['assessments']; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
 }) {
@@ -43,7 +45,6 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
   }, [calendarOpen]);
   const previous = shiftDate(date,-1), next = shiftDate(date,1);
   const selected = activity === 'all' ? null : assessments[activity];
-  const suggestions = activity === 'all' ? [] : days.filter(d => d.solarDate > date && d.statuses[activity] === 'recommended').slice(0,3);
   function changeActivity(value: string) {
     const filter = parseActivity(value);
     const url = new URL(window.location.href);
@@ -60,6 +61,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
     }
   }
   return <>
+    <AlmanacMeasurement contextKey={`${date}:${activity}`}/>
     <noscript><style>{'.day-workspace-aside{display:block!important;position:static!important}.day-calendar-toggle{display:none!important}'}</style></noscript>
     <section className="day-toolbar" aria-label="Chọn ngày tra cứu">
       <AlmanacDatePicker key={date} date={date} activity={activity} />
@@ -75,7 +77,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
     </section>
     <div className="day-workspace">
       <div className="day-workspace-main">
-        <AlmanacVerdict date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
+        <AlmanacVerdict version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
         {overview}
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
           <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Căn cứ đánh giá theo công việc</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
@@ -84,10 +86,6 @@ export default function AlmanacWorkspace({ date, today, isToday, days, previousM
           {selected && activity !== 'all' ? <div className={`day-focused-result is-${selected.status}`}>
             <div className="day-focused-heading"><h3>{ACTIVITY_RULES[activity].label}</h3><span className={`day-status is-${selected.status}`}>{ASSESSMENT_LABELS[selected.status]}</span></div>
             <p>{STATUS_COPY[selected.status]}</p><h4>Căn cứ đối chiếu</h4><Reasons assessment={selected} />
-            <div className="day-suggestions"><h4>Ngày thuận tiếp theo trong tháng</h4>
-              {suggestions.length ? <div>{suggestions.map(d=><Link prefetch={false} key={d.solarDate} href={almanacHref(d.solarDate,activity)}>{formatVietnamDate(d.solarDate)}</Link>)}</div>
-                : <p>Chưa có ngày được ghi thuận sau ngày đang xem trong tháng này.{nextMonth && <> <Link prefetch={false} href={almanacHref(nextMonth,activity)}>Tra tháng sau</Link>.</>}</p>}
-            </div>
             <SaveAlmanacDate key={`${date}:${activity}`} date={date} activity={activity}/>
             <button className="day-text-button" type="button" onClick={()=>changeActivity('all')}>Xem lại tất cả công việc</button>
           </div> : <>
