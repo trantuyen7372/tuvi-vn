@@ -68,6 +68,13 @@ xác thực. Lỗi thu thập sự kiện không chặn tạo đơn hoặc trả
 
 ## Phát hành và kiểm tra
 
+Trong **Xem ngày & phản hồi**, bốn ô kết quả bổ sung cho các mốc độc lập:
+lưu hoặc tạo file lịch (mỗi phiên một lần), có cả tìm và so sánh, có cả so sánh
+và lưu, chỉ xem chưa thao tác thêm. Mẫu số được ghi dưới mỗi ô. Các thao tác
+cùng phiên không chứng minh thứ tự hay việc nhập file lịch thành công; đây
+không phải tỷ lệ người dùng duy nhất hoặc số người quay lại sau 7/30 ngày.
+Không bổ sung định danh dài hạn để tính các chỉ số này.
+
 Đọc [hướng dẫn bảo mật](SECURITY.md) về quyền xem theo tài khoản và cấu hình nâng cao.
 MFA và khóa backup hiện là tùy chọn, không chặn triển khai khi chưa cấu hình. Bật biến đo lường trong `.env.example`
 hoặc để mặc định; không cần tạo tài khoản Analytics. DB tự thêm hai bảng thống kê

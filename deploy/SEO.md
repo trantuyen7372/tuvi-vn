@@ -46,6 +46,11 @@ trang quan trọng nếu đủ điều kiện. Không yêu cầu lập chỉ m�
 Sitemap giúp phát hiện URL; gửi thành công không bảo đảm được lập chỉ mục hoặc tăng hạng.
 Search Console là nguồn kiểm tra tình trạng index; truy vấn `site:` chỉ hỗ trợ quan sát.
 
+Sitemap không tự điền `lastmod` bằng thời điểm nhận request. Hiện chưa có ngày
+cập nhật nội dung được quản lý riêng cho từng trang nên bỏ trường tùy chọn này.
+Chỉ thêm lại khi có ngày sửa nội dung đáng kể thực tế; không lấy thời gian build,
+ngày triển khai hoặc ngày hiện tại để thay thế. Cửa sổ 15 ngày vẫn đổi theo UTC+7.
+
 ## 4. Kiểm tra kỹ thuật khi cập nhật
 
 Chạy `npm run build`, khởi động bản production trên cổng riêng rồi chạy:

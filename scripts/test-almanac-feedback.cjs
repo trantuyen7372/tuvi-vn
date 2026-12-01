@@ -18,6 +18,7 @@ async function main(){
   await event('almanac_view',cookie);await event('almanac_search',cookie);await event('almanac_search',cookie);await event('almanac_compare',cookie);await event('almanac_export',cookie);
   assert.equal(stats().sessions,1);for(const name of ['almanac_view','almanac_search','almanac_compare','almanac_export'])assert.equal(count(name),1);
   assert.equal(stats().sources[0].source,'google');assert.equal(stats().days.length,1);
+  assert.deepEqual(stats().usage,{viewOnly:0,savedOrExported:1,searchAndCompare:1,compareAndSave:0});
   assert.equal((await event('almanac_save',cookie)).status,400);assert.equal((await event('almanac_export',cookie,{}, {date:'1990-01-01',note:'PRIVATE'})).status,400);
   pass('Thống kê đếm một lần mỗi phiên; không nhận sự kiện lưu giả hoặc ngày/ghi chú trong payload');
   run('INSERT INTO customers VALUES (?,?,?,1,?,?)','feedback-customer','customer@example.invalid','test-only','active',Date.now());
@@ -25,6 +26,7 @@ async function main(){
   assert.equal((await save.POST(req('/api/account/dates','POST',{date:'2026-02-30',activity:'xuatHanh',note:''},combined))).status,400);assert.equal(count('almanac_save'),0);
   for(let i=0;i<2;i++)assert.equal((await save.POST(req('/api/account/dates','POST',{date:'2026-12-07',activity:'xuatHanh',note:'PRIVATE SAVED NOTE'},combined))).status,200);
   assert.equal(count('almanac_save'),1);assert.equal(get('SELECT COUNT(*) n FROM saved_dates').n,1);
+  assert.deepEqual(stats().usage,{viewOnly:0,savedOrExported:1,searchAndCompare:1,compareAndSave:1});
   pass('Chỉ lưu ngày thành công của tài khoản mới ghi bước lưu; sửa ghi chú không tăng số phiên');
   const second=(await event('visit')).headers.get('set-cookie').split(';')[0],before=get('SELECT COUNT(*) n FROM funnel_events').n;
   for(const headers of [{DNT:'1'},{'Sec-GPC':'1'}]){
@@ -69,7 +71,17 @@ async function main(){
   assert.equal(new Set([...firstPage.reports.items,...nextPage.reports.items].map(i=>i.id)).size,26);
   pass('Bộ lọc ngày Việt Nam, trạng thái và phân trang kiểm tra đầu vào, không lặp hoặc bỏ phản hồi');
   await event('almanac_export',second);assert.equal(stats().sessions,2);assert.equal(count('almanac_view'),1);assert.equal(count('almanac_export'),2);assert.equal(stats().sources.reduce((n,s)=>n+s.visits,0),2);
+  for(const name of ['almanac_view','almanac_search','almanac_compare','chart_created']){
+    const response=await event(name),cookie=response.headers.get('set-cookie').split(';')[0];
+    await event(name,cookie);
+  }
+  assert.equal(stats().sessions,5);
+  assert.deepEqual(stats().usage,{viewOnly:1,savedOrExported:2,searchAndCompare:1,compareAndSave:1});
+  const empty=funnel.almanacReport(Date.now()+86400000,Date.now()+2*86400000);
+  assert.equal(empty.sessions,0);assert.deepEqual(empty.usage,{viewOnly:0,savedOrExported:0,searchAndCompare:0,compareAndSave:0});
+  pass('Tỷ lệ dùng giao của cùng phiên, hợp lưu/xuất không đếm trùng; phiên độc lập và khoảng trống không tạo chuyển đổi giả');
   const contract=require('../docs/almanac-feedback.openapi.json');
+  for(const schema of ['ReportSubmission','Report'])assert.deepEqual(contract.components.schemas[schema].properties.activity.enum,['all',...Object.keys(require('../lib/almanac-activities.ts').ACTIVITY_RULES)]);
   assert.deepEqual(contract.components.schemas.ReportSubmission.properties.category.enum,Object.keys(require('../lib/almanac-feedback.ts').REPORT_CATEGORIES));
   assert.deepEqual(contract.components.schemas.ReportReview.properties.status.enum,Object.keys(require('../lib/almanac-feedback.ts').REPORT_STATUSES));
   pass('Phiên xuất trực tiếp vẫn nằm trong mẫu số; các bước không bị ép thành chuỗi và hợp đồng API khớp các nhóm/trạng thái');

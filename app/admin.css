@@ -146,3 +146,8 @@ body:has(.admin-workspace)>header,body:has(.admin-workspace)>footer { display: n
 .admin-issue-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:11px; color:#7c8798; }
 .admin-almanac :is(summary,textarea,select,input,button):focus-visible { outline:3px solid #b48a58; outline-offset:3px; }
 @media(max-width:600px){.admin-almanac-issue{padding:14px}.admin-almanac-filters>div,.admin-almanac-filters>button{flex-basis:100%}.admin-almanac-steps{grid-template-columns:1fr}.admin-issue-pagination{justify-content:center}}
+.admin-almanac-outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0 10px}
+.admin-almanac-outcomes article{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--giay);min-width:0}
+.admin-almanac-outcomes h4{margin:0 0 8px;font-size:.875rem;font-weight:600;line-height:1.6}
+.admin-almanac-outcomes strong{display:block;font-size:1.65rem;color:var(--son)}
+.admin-almanac-outcomes p{font-size:.8125rem;color:var(--quiet);margin:6px 0 0}

@@ -87,6 +87,20 @@ export function almanacReport(start:number,end:number){
     SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_save')) saves,
     SUM(EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event='almanac_export')) exports
     FROM funnel_visits v WHERE v.created BETWEEN ? AND ? AND EXISTS(SELECT 1 FROM funnel_events e WHERE e.visit_id=v.id AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')) GROUP BY day ORDER BY day DESC`,start,end);
-  const sessions=get<{n:number}>(`SELECT COUNT(DISTINCT e.visit_id) n FROM funnel_events e JOIN funnel_visits v ON v.id=e.visit_id WHERE v.created BETWEEN ? AND ? AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')`,start,end)!.n;
-  return {enabled:process.env.FUNNEL_ANALYTICS_ENABLED!=='0',retentionDays:90,sessions,steps,sources,days};
+  const usage=get<{sessions:number;viewOnly:number;savedOrExported:number;searchAndCompare:number;compareAndSave:number}>(`
+    WITH visits AS (
+      SELECT v.id,
+        MAX(e.event='almanac_view') viewed, MAX(e.event='almanac_search') searched,
+        MAX(e.event='almanac_compare') compared, MAX(e.event='almanac_save') saved, MAX(e.event='almanac_export') exported
+      FROM funnel_visits v JOIN funnel_events e ON e.visit_id=v.id
+      WHERE v.created BETWEEN ? AND ? AND e.event IN ('almanac_view','almanac_search','almanac_compare','almanac_save','almanac_export')
+      GROUP BY v.id
+    ) SELECT COUNT(*) sessions,
+      COALESCE(SUM(viewed=1 AND searched+compared+saved+exported=0),0) viewOnly,
+      COALESCE(SUM(saved=1 OR exported=1),0) savedOrExported,
+      COALESCE(SUM(searched=1 AND compared=1),0) searchAndCompare,
+      COALESCE(SUM(compared=1 AND saved=1),0) compareAndSave
+    FROM visits`,start,end)!;
+  const {sessions,...actions}=usage;
+  return {enabled:process.env.FUNNEL_ANALYTICS_ENABLED!=='0',retentionDays:90,sessions,usage:actions,steps,sources,days};
 }

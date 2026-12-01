@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Almanac reports and administration",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "See almanac-feedback-api.md for retention, first-touch session attribution and feedback moderation semantics."
   },
   "servers": [
@@ -37,7 +37,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Success; no-store and noindex",
             "content": {
               "application/json": {
@@ -60,7 +60,7 @@
               }
             }
           },
-          "200": {
+          "201": {
             "description": "Success; no-store and noindex",
             "content": {
               "application/json": {
@@ -175,7 +175,37 @@
                         "object",
                         "null"
                       ],
-                      "description": "Session counts only; no reported dates, text or notes"
+                      "description": "Session counts only; no reported dates, text or notes",
+                      "properties": {
+                        "usage": {
+                          "type": "object",
+                          "description": "Unique-session unions and intersections; does not establish action order.",
+                          "required": [
+                            "viewOnly",
+                            "savedOrExported",
+                            "searchAndCompare",
+                            "compareAndSave"
+                          ],
+                          "properties": {
+                            "viewOnly": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "savedOrExported": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "searchAndCompare": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "compareAndSave": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      }
                     },
                     "reports": {
                       "type": "object",
@@ -375,7 +405,25 @@
               "dongTho",
               "nhapTrach",
               "giaoDich",
-              "cauTai"
+              "cauTai",
+              "damHoi",
+              "dinhUoc",
+              "suaNha",
+              "catNoc",
+              "chuyenChoO",
+              "keGiuong",
+              "lapCua",
+              "lamBep",
+              "lapKheUoc",
+              "napTai",
+              "muaTaiSan",
+              "teLe",
+              "cauPhuc",
+              "anViBanTho",
+              "nhapHoc",
+              "nhamChuc",
+              "catToc",
+              "donNha"
             ]
           },
           "version": {
@@ -490,7 +538,25 @@
               "dongTho",
               "nhapTrach",
               "giaoDich",
-              "cauTai"
+              "cauTai",
+              "damHoi",
+              "dinhUoc",
+              "suaNha",
+              "catNoc",
+              "chuyenChoO",
+              "keGiuong",
+              "lapCua",
+              "lamBep",
+              "lapKheUoc",
+              "napTai",
+              "muaTaiSan",
+              "teLe",
+              "cauPhuc",
+              "anViBanTho",
+              "nhapHoc",
+              "nhamChuc",
+              "catToc",
+              "donNha"
             ]
           },
           "shown_version": {

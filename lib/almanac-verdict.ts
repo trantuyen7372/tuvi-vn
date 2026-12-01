@@ -39,7 +39,7 @@ export function activityVerdict(activity:ActivityId,status:AssessmentStatus){
   const title={recommended:`Ngày tốt cho ${work}`,avoid:`Ngày nên tránh ${work}`,mixed:`Cần cân nhắc khi ${work}`,unknown:`Ngày bình thường cho ${work}`}[status];
   return {...VERDICT_STATUS[status],title,status,description:workDescription(activity,status)};
 }
-export function summarizeDay(assessments:Record<ActivityId,ActivityAssessment>){
+export function summarizeDay(assessments:Record<ActivityId,Pick<ActivityAssessment,'status'>>){
   const ids=SUPPORTED_ACTIVITIES;
   const groups=Object.fromEntries((Object.keys(VERDICT_STATUS) as AssessmentStatus[]).map(status=>[status,ids.filter(id=>assessments[id].status===status)])) as Record<AssessmentStatus,ActivityId[]>;
   const n=ids.length;

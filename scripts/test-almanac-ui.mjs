@@ -95,6 +95,9 @@ try{
     await expect(reasoning.locator('.day-reasoning-context')).toContainText('các sao không được cộng trừ thành điểm');
     if(status==='mixed')await expect(reasoning.locator('.day-reasoning-boundary')).toContainText('09:52:31');
     expect(await reasoning.innerText()).not.toMatch(/[\p{Script=Han}]/u);
+    await expect(page.locator('.day-focused-result .day-assessment-reasons')).toHaveCount(0);
+    await page.locator('.day-focused-result a[href="#giai-thich-ngay"]').click();
+    await expect(page.locator('#giai-thich-ngay>h3')).toBeVisible();
     const visibleLabels={recommended:['Ngày tốt','Tốt'],avoid:['Ngày xấu','Xấu'],mixed:['Ngày bình thường','BT'],unknown:['Ngày bình thường','BT']};
     await expect(page.locator('#calendar-rating-title')).toHaveText(visibleLabels[status][0]);
     await expect(page.locator('.day-rating-context')).toContainText('Cho việc:');
@@ -133,7 +136,7 @@ try{
   for(const date of ['2026-12-02','2026-11-30']){
     await page.goto(base+`/xem-ngay/${date}?viec=cauTai`);
     await expect(page.locator('#day-verdict-title')).toHaveText('Ngày bình thường cho cầu tài');
-    await expect(page.locator('.day-focused-result')).toContainText('chưa có thông tin riêng cho việc cầu tài');
+    await expect(page.locator('.day-reasoning-summary')).toContainText('chưa có mục tra riêng cho cầu tài');
   }
   await page.goto(base+'/xem-ngay/2026-12-03?viec=all');
   pass('24 công việc chia 5 nhóm, 18 mục mới đồng bộ kết quả/URL/lịch; cảnh báo dân gian riêng và URL Cầu tài cũ không suy diễn');
@@ -175,7 +178,7 @@ try{
   await page.locator('.day-work-group>summary').filter({hasText:'Cưới hỏi'}).click();
   const wedding=page.locator('#danh-gia-cong-viec .day-assessment').filter({has:page.locator('summary>b',{hasText:'Cưới gả'})});
   await expect(wedding.locator('summary')).toContainText('Nên tránh');
-  await wedding.locator('summary').click();await expect(wedding).toContainText('Nên tránh: Cưới gả');
+  await wedding.locator('summary').click();await expect(wedding).toContainText('Mục nên tránh có ghi: Cưới gả');
   await page.goto(base+'/xem-ngay/2026-12-02?viec=all');
   await page.locator('.day-work-group>summary').filter({hasText:'Kinh doanh'}).click();
   const opening=page.locator('#danh-gia-cong-viec .day-assessment').filter({has:page.locator('summary>b',{hasText:'Khai trương'})});

@@ -3,8 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { AlmanacDay } from '@/lib/almanac';
-import { ACTIVITY_RULES, ACTIVITY_GROUPS, SUPPORTED_ACTIVITIES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment } from '@/lib/almanac-activities';
+import { ACTIVITY_RULES, ACTIVITY_GROUPS, SUPPORTED_ACTIVITIES, ASSESSMENT_LABELS, type ActivityId } from '@/lib/almanac-activities';
 import { almanacHref, parseActivity } from '@/lib/almanac-navigation';
 import { SaveAlmanacDate } from './SavedAlmanacDates';
 import { formatVietnamDate, isAlmanacDate, shiftDate, MAX_DATE } from '@/lib/almanac-date';
@@ -16,19 +15,20 @@ import AlmanacWeek from './AlmanacWeek';
 import AlmanacDayRating from './AlmanacDayRating';
 import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
 import type {AlternativeDays} from '@/lib/almanac-planner';
-import type {AlmanacExplanationContext} from '@/lib/almanac-explanation';
+import {explainActivity,type ActivityAssessmentView,type AlmanacExplanationContext} from '@/lib/almanac-explanation';
 
-function Reasons({ assessment }: { assessment: ActivityAssessment }) {
-  return <div className="day-assessment-reasons">{assessment.periods.map(period => <div key={period.from}>
+function Reasons({ assessment, activity }: { assessment: ActivityAssessmentView;activity:ActivityId }) {
+  return <div className="day-assessment-reasons">{explainActivity(activity,assessment).periods.map(period => <div key={period.from}>
     {assessment.periods.length > 1 && <p className="day-period-label">{period.from}–{period.to} · Tháng tiết khí {period.month}</p>}
-    <ul>{period.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+    <ul>{period.facts.map(reason => <li key={reason}>{reason}</li>)}</ul>
   </div>)}</div>;
 }
 
-export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version, explanation }: {
+export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version, explanation, cautions }: {
   date: string; today: string; isToday: boolean; days: CalendarDay[]; week:CalendarDay[]; alternatives: AlternativeDays|null; version:string;
   previousMonth: string | null; nextMonth: string | null;
-  assessments: AlmanacDay['assessments']; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
+  assessments: Record<ActivityId,ActivityAssessmentView>; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
+  cautions?:string[];
   explanation:AlmanacExplanationContext;
 }) {
   const searchParams = useSearchParams();
@@ -63,7 +63,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
   return <>
     <AlmanacMeasurement contextKey={`${date}:${activity}`}/>
     <noscript><style>{'.day-workspace-aside{display:block!important;position:static!important}.day-calendar-toggle{display:none!important}'}</style></noscript>
-    <AlmanacDayRating date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
+    <AlmanacDayRating date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity} cautions={cautions}/>
     <nav className="day-view-nav" aria-label="Tra cứu lịch"><Link prefetch={false} href={almanacHref(null,activity)} aria-current={isToday?'page':undefined}>Lịch hôm nay</Link>
       {isAlmanacDate(shiftDate(today,1))&&<Link prefetch={false} href={almanacHref(shiftDate(today,1),activity)}>Ngày mai</Link>}
       <a href="#lich-thang" onClick={()=>setCalendarOpen(true)}>Lịch tháng</a>
@@ -92,14 +92,14 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
     </div>
     <div className="day-workspace">
       <div className="day-workspace-main">
-        <AlmanacVerdict explanation={explanation} version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
+        <AlmanacVerdict explanation={explanation} cautions={cautions} version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
           <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Nên làm gì trong ngày này?</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
           {boundary && <p className="day-boundary-note">{boundary}</p>}
           <p className="day-sr-only" role="status">{activity === 'all' ? `Đang xem tổng quan ${SUPPORTED_ACTIVITIES.length} công việc.` : `${ACTIVITY_RULES[activity].label}: ${ASSESSMENT_LABELS[assessments[activity].status]}`}</p>
           {selected && activity !== 'all' ? <div className={`day-focused-result is-${selected.status}`}>
             <div className="day-focused-heading"><h3>{ACTIVITY_RULES[activity].label}</h3><span className={`day-status is-${selected.status}`}>{ASSESSMENT_LABELS[selected.status]}</span></div>
-            <h4>Vì sao có kết quả này?</h4><Reasons assessment={selected} />
+            <a className="day-help-link" href="#giai-thich-ngay">Đọc căn cứ đánh giá ở trên ↑</a>
             <SaveAlmanacDate key={`${date}:${activity}`} date={date} activity={activity}/>
             <button className="day-text-button" type="button" onClick={()=>changeActivity('all')}>Xem lại tất cả công việc</button>
           </div> : <>
@@ -109,7 +109,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
               const assessment=assessments[id];
               return <details key={id} className={`day-assessment is-${assessment.status}`}>
                 <summary><b>{ACTIVITY_RULES[id].label}</b><span className={`day-status is-${assessment.status}`}>{ASSESSMENT_LABELS[assessment.status]}</span><i aria-hidden="true">+</i></summary>
-                <Reasons assessment={assessment} /><button className="day-text-button" type="button" onClick={()=>changeActivity(id)}>Tìm ngày khác cho việc này</button>
+                <Reasons assessment={assessment} activity={id}/><button className="day-text-button" type="button" onClick={()=>changeActivity(id)}>Tìm ngày khác cho việc này</button>
               </details>;
               })}</div>
             </details>)}

@@ -1,0 +1,86 @@
+{
+  "finished": "2026-12-01T14:38:59.086Z",
+  "scope": "Local production build, fixed public fixtures, two cold-browser runs per page at 375px with 4x CPU and 1.6Mbps/150ms network emulation. Byte results only; timings varied on unchanged pages and do not prove a speed improvement, field Web Vitals, Google ranking or INP.",
+  "assessmentPayload": [
+    {
+      "date": "2026-12-01",
+      "beforeBytes": 12313,
+      "afterBytes": 5352
+    },
+    {
+      "date": "2026-12-07",
+      "beforeBytes": 16653,
+      "afterBytes": 9342
+    }
+  ],
+  "pages": [
+    {
+      "page": "home",
+      "htmlDecodedBytes": {
+        "before": 86028,
+        "after": 86028,
+        "changePercent": 0
+      },
+      "htmlTransferBytes": {
+        "before": 20923,
+        "after": 20924,
+        "changePercent": 0
+      },
+      "jsTransferBytes": {
+        "before": 148648,
+        "after": 148648,
+        "changePercent": 0
+      }
+    },
+    {
+      "page": "day",
+      "htmlDecodedBytes": {
+        "before": 192829,
+        "after": 184369,
+        "changePercent": -4.4
+      },
+      "htmlTransferBytes": {
+        "before": 36400,
+        "after": 35971,
+        "changePercent": -1.2
+      },
+      "jsTransferBytes": {
+        "before": 169290,
+        "after": 169259,
+        "changePercent": 0
+      }
+    },
+    {
+      "page": "work",
+      "htmlDecodedBytes": {
+        "before": 88891,
+        "after": 88955,
+        "changePercent": 0.1
+      },
+      "htmlTransferBytes": {
+        "before": 17794,
+        "after": 17798,
+        "changePercent": 0
+      },
+      "jsTransferBytes": {
+        "before": 157983,
+        "after": 157983,
+        "changePercent": 0
+      }
+    }
+  ],
+  "checks": {
+    "explanation": 6,
+    "feedbackAndUsage": 12,
+    "funnelPrivacy": 7,
+    "dayUI": 18,
+    "toolsUI": 8,
+    "feedbackUI": 7,
+    "seoGroups": 8,
+    "seoPublicPages": 58,
+    "build": true,
+    "typecheck": true
+  },
+  "rawReports": "outputs/performance/{before,after,comparison}.json (ignored local artifacts)",
+  "command": "PERF_BASE_URL=http://localhost:3106 PERF_RUNS=2 npm run benchmark:mobile"
+}

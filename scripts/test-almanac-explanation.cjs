@@ -3,7 +3,7 @@ require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f
   compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS},
 }).outputText,f);
 const {assessActivities,ACTIVITY_RULES,activityLabel,SUPPORTED_ACTIVITIES}=require('../lib/almanac-activities.ts');
-const {explainActivity,explanationContext}=require('../lib/almanac-explanation.ts');
+const {explainActivity,explanationContext,compactAssessments}=require('../lib/almanac-explanation.ts');
 const {getAlmanacDay}=require('../lib/almanac.ts');
 let passed=0;const test=(name,fn)=>{fn();passed++;console.log('PASS '+name);};
 const period=(yi=[],ji=[],extra={})=>({from:'00:00:00',to:'24:00:00',month:'Canh Dần',yi,ji,...extra});
@@ -61,6 +61,21 @@ test('Đối chiếu chứng cứ với bảng nguồn thực; context chỉ ch�
       }
       assert.doesNotMatch(JSON.stringify(e),/[\p{Script=Han}]/u);
     }
+  }
+});
+test('Dữ liệu giao diện bỏ chữ lặp, giữ đủ bằng chứng và cho cùng lời giải thích',()=>{
+  for(const date of ['2026-12-01','2026-12-03','2026-12-07']){
+    const day=getAlmanacDay(date),before=JSON.stringify(day.assessments),view=compactAssessments(day.assessments);
+    for(const id of Object.keys(ACTIVITY_RULES)){
+      assert.equal(view[id].status,day.assessments[id].status);
+      assert.equal('cautions' in view[id],false);
+      for(const p of view[id].periods)assert.equal('reasons' in p,false);
+      const full=explainActivity(id,day.assessments[id]),compact=explainActivity(id,view[id]);
+      assert.equal(compact.summary,full.summary);
+      assert.deepEqual(compact.periods.map(p=>p.facts),full.periods.map(p=>p.facts));
+    }
+    assert.equal(JSON.stringify(day.assessments),before);
+    assert.ok(Buffer.byteLength(JSON.stringify(view))<Buffer.byteLength(before));
   }
 });
 console.log(JSON.stringify({passed}));

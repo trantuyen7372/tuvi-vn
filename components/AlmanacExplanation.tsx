@@ -1,14 +1,14 @@
 import {type ActivityId, type ActivityAssessment, ASSESSMENT_LABELS} from '@/lib/almanac-activities';
-import {explainActivity, type AlmanacExplanationContext} from '@/lib/almanac-explanation';
+import {explainActivity, type ActivityAssessmentView, type AlmanacExplanationContext} from '@/lib/almanac-explanation';
 import {formatVietnamDateTime} from '@/lib/almanac-date';
 import AlmanacCautions from './AlmanacCautions';
 import './almanac-explanation.css';
 
-export default function AlmanacExplanation({activity,assessment,canChiDay,context,compact=false}:{
-  activity:ActivityId;assessment:ActivityAssessment;canChiDay:string;context?:AlmanacExplanationContext;compact?:boolean;
+export default function AlmanacExplanation({activity,assessment,canChiDay,context,compact=false,id}:{
+  activity:ActivityId;assessment:ActivityAssessmentView & Pick<ActivityAssessment,'cautions'>;canChiDay:string;context?:AlmanacExplanationContext;compact?:boolean;id?:string;
 }) {
   const explanation=explainActivity(activity,assessment);
-  return <div className={`day-reasoning${compact?' is-compact':''}`} data-activity={activity}>
+  return <div id={id} className={`day-reasoning${compact?' is-compact':''}`} data-activity={activity}>
     {!compact&&<h3>{explanation.title}</h3>}
     <p className="day-reasoning-summary">{explanation.summary}</p>
     {!compact&&assessment.periods.length>1&&<div className="day-verdict-periods"><h4>Kết quả theo từng khoảng giờ Việt Nam</h4>{assessment.periods.map(period=><p key={period.from} className={`is-${period.status}`}><b>{period.from}–{period.to}</b><span>{ASSESSMENT_LABELS[period.status]}</span></p>)}</div>}
@@ -40,6 +40,5 @@ export default function AlmanacExplanation({activity,assessment,canChiDay,contex
         {context.monthBoundary&&<p className="day-reasoning-boundary">Tháng tiết khí đổi từ {context.monthBoundary.before} sang {context.monthBoundary.after} lúc {formatVietnamDateTime(context.monthBoundary.at)}. Thông tin trực, cát tinh và hung tinh ở đây là mốc 12:00; hãy đọc các khoảng giờ trong phần căn cứ khi chọn thời điểm làm việc.</p>}
       </div>
     </details>}
-    {!compact&&<p className="day-reasoning-limit">Kết quả chưa xét tuổi hoặc ngày giờ sinh của bạn. Đây là thông tin lịch cổ truyền để tham khảo, chưa có kiểm chứng khoa học về khả năng dự đoán kết quả công việc.</p>}
   </div>;
 }

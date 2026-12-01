@@ -1,6 +1,15 @@
 import {ACTIVITY_RULES, type ActivityId, type ActivityAssessment} from './almanac-activities';
 import type {AlmanacDay} from './almanac';
 
+export type ActivityAssessmentView = Pick<ActivityAssessment,'status'> & {
+  periods:Omit<ActivityAssessment['periods'][number],'reasons'>[];
+};
+export function compactAssessments(assessments:Record<ActivityId,ActivityAssessment>):Record<ActivityId,ActivityAssessmentView> {
+  return Object.fromEntries(Object.entries(assessments).map(([id,a])=>[id,{
+    status:a.status,periods:a.periods.map(({reasons,...period})=>period),
+  }])) as Record<ActivityId,ActivityAssessmentView>;
+}
+
 // Send only the translated context needed by the interactive explanation.
 export type AlmanacExplanationContext = Pick<AlmanacDay,
   'canChiDay' | 'isHoangDao' | 'hoangDaoStar' | 'truc' | 'sao28' | 'goodStars' | 'badStars' | 'monthBoundary'>;
@@ -10,7 +19,7 @@ export function explanationContext(day:AlmanacDay):AlmanacExplanationContext {
 }
 
 /** Explain existing source evidence; never infer a verdict from star counts or prose. */
-export function explainActivity(activity:ActivityId, assessment:ActivityAssessment) {
+export function explainActivity(activity:ActivityId, assessment:ActivityAssessmentView) {
   const work=ACTIVITY_RULES[activity].label.toLocaleLowerCase('vi-VN');
   const differentPeriods=new Set(assessment.periods.map(p=>p.status)).size>1;
   const hasSpecificTaboo=assessment.periods.some(p=>p.evidence.unfavorable.length>0);

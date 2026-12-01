@@ -4,10 +4,9 @@ import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
 import {formatVietnamDate} from '@/lib/almanac-date';
 import AlmanacActivityOptions from './AlmanacActivityOptions';
 
-export default function AlmanacDayRating({date,activity,assessments,onActivityChange}:{date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessment>;onActivityChange:(id:string)=>void}){
+export default function AlmanacDayRating({date,activity,assessments,onActivityChange,cautions}:{date:string;activity:ActivityFilter;assessments:Record<ActivityId,Pick<ActivityAssessment,'status'>>;onActivityChange:(id:string)=>void;cautions?:string[]}){
   const status=activity==='all'?summarizeDay(assessments).status:assessments[activity].status;
   const rating=calendarRating(status,activity);
-  const cautions=assessments[activity==='all'?'xuatHanh':activity].cautions;
   return <section className={`day-rating-banner is-${status}`} aria-labelledby="calendar-rating-title">
     <div className="day-rating-copy" aria-live="polite" aria-atomic="true">
       <p className="day-rating-date">NHẬN ĐỊNH NGÀY {formatVietnamDate(date)}</p>

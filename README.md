@@ -5,6 +5,16 @@ Next.js 16. Cần **Node >= 22.15** (dùng zstd có sẵn trong Node).
 SEO: xem [hướng dẫn triển khai, xác minh Search Console và gửi sitemap](deploy/SEO.md).
 Kiểm tra metadata, sitemap, liên kết nội dung và noindex bằng `npm run test:seo` khi server đang chạy.
 
+Đo mobile bằng `PERF_BASE_URL=http://localhost:3106 npm run benchmark:mobile`
+với bản production đang chạy. Công cụ dùng Chromium riêng, viewport 375px,
+CPU chậm 4 lần, mạng mô phỏng 1,6 Mbps/150 ms, cache trình duyệt lạnh, mặc định
+3 lượt mỗi trang (trang chủ, xem ngày, cưới hỏi). Kết quả nằm trong
+`outputs/performance/mobile.json`; đổi đường dẫn bằng `PERF_OUTPUT`, số lượt
+bằng `PERF_RUNS`. Báo cáo gồm HTML/JS/CSS, TTFB, FCP, LCP, CLS và thời gian đổi
+bộ lọc có tính cả tự động hóa Playwright. Đây là phép đo local mô phỏng, không
+phải Core Web Vitals thực địa hay INP. Dùng bản production trên cùng máy, cùng
+số lượt và cấu hình khi so sánh. Công cụ gửi DNT/GPC để bỏ qua đo hành trình.
+
 Xem ngày: `/xem-ngay` hiển thị hôm nay theo UTC+7; `/xem-ngay/YYYY-MM-DD` lưu và chia sẻ một ngày trong khoảng 1900–2100. Tháng âm được tính riêng cho Việt Nam bằng thiên văn ShouXing của lunar-typescript (MIT); trang ghi rõ quy ước tháng âm/tháng tiết khí và nguồn bảng tra. Chạy `npm run test:almanac` để đối chiếu lịch và quy tắc, `npm run test:almanac:ui` để kiểm tra giao diện khi server đang chạy. Sitemap chỉ liệt kê cửa sổ 15 ngày quanh hôm nay; các ngày hợp lệ khác vẫn có canonical riêng.
 
 Bộ xem ngày v3 tra trực tiếp bảng nên/kiêng theo Can Chi ngày và tháng tiết khí của lunar-typescript 1.8.6, không suy diễn công việc từ tên trực. Ngày đổi tháng tiết khí được tách trước/sau thời điểm giao tiết tại UTC+7. Bốn trạng thái: thuận, kiêng, có ý kiến khác nhau, chưa đủ dữ liệu; 24 công việc chia 5 nhóm có dữ liệu tra thực tế. Ngày kỵ dân gian được trình bày thành lưu ý riêng, không tự thay đổi kết luận theo mọi công việc khi chưa xác minh phạm vi. Mục Cầu tài cũ chưa có dữ liệu ngày riêng nên giữ “chưa đủ dữ liệu”. Các bài kiểm tra có 12 ngày sóc độc lập từ bảng NASA và đối chiếu 720 khung giờ trong chu kỳ Can Chi. Đây là kiểm chứng lịch và tính nhất quán của bảng nguồn, chưa xác minh khả năng dự báo may rủi hay một bản cổ thư Việt Nam độc lập.

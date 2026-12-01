@@ -46,6 +46,9 @@ try{
   await adminPage.getByRole('link',{name:'Xem ngày & phản hồi',exact:true}).click();const section=adminPage.locator('#admin-almanac');await expect(section.locator('.admin-almanac-issue')).toHaveCount(1);
   await expect.poll(async()=>{const r=await adminContext.request.get(base+'/api/admin/almanac');const j=await r.json();return j.analytics.steps.every(s=>s.visits===1);}).toBe(true);
   const adminData=await(await adminContext.request.get(base+'/api/admin/almanac')).json();expect(adminData.analytics.sessions).toBe(1);expect(adminData.analytics.sources[0].source).toBe('google');
+  await expect(section.locator('.admin-almanac-outcomes article')).toHaveCount(4);
+  await expect(section.locator('.admin-almanac-outcomes article').first()).toContainText('100%');
+  expect(adminData.analytics.usage).toEqual({viewOnly:0,savedOrExported:1,searchAndCompare:1,compareAndSave:1});
   const issue=section.locator('.admin-almanac-issue');await expect(issue).toContainText(privateMessage);expect(await adminPage.evaluate(()=>window.__reportInjected)).toBeUndefined();
   await issue.locator('.admin-issue-snapshot summary').click();await expect(issue.locator('.admin-issue-snapshot')).toContainText('09:52:31');
   await section.screenshot({path:out+'/admin-overview.png'});
