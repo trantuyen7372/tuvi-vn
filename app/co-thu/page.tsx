@@ -37,7 +37,7 @@ export default function CoThu() {
             <div>
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="font-serif text-2xl font-bold text-son group-hover:text-[#781414] transition-colors">{b.title}</span>
-                <span className="text-sm font-medium text-[#8a7a62]">{b.hanTitle} · {b.era} · {b.author}</span>
+                <span className="text-sm font-medium text-[#8a7a62]">{b.era} · {b.author}</span>
               </div>
               <p className="mt-1.5 text-sm text-[#5a4a36] leading-relaxed">{b.intro}</p>
             </div>

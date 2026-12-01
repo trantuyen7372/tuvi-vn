@@ -69,7 +69,7 @@ export default function XinXamWidget() {
               {/* Star emblem */}
               <circle cx="60" cy="105" r="14" fill="#991b1b" />
               <text x="60" y="110" fill="#fff" fontSize="12" fontWeight="bold" textAnchor="middle">
-                靈
+                Xăm
               </text>
             </svg>
           </div>
@@ -141,7 +141,7 @@ export default function XinXamWidget() {
               <rect x="25" y="60" width="70" height="95" rx="6" fill="#f4ebd9" stroke="#b5894c" strokeWidth="2.5" />
               <circle cx="60" cy="105" r="14" fill="#991b1b" />
               <text x="60" y="110" fill="#fff" fontSize="12" fontWeight="bold" textAnchor="middle">
-                靈
+                Xăm
               </text>
             </svg>
           </div>

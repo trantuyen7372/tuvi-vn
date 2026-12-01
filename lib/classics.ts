@@ -17,7 +17,6 @@ export interface ClassicChapter {
 export interface ClassicBook {
   slug: string;
   title: string;
-  hanTitle: string;
   era: string;
   author: string;
   intro: string;
@@ -30,7 +29,6 @@ export const BOOKS: ClassicBook[] = [
   {
     slug: 'cot-tuy-phu',
     title: 'Cốt Tuỷ Phú',
-    hanTitle: '骨髓赋',
     era: 'Đời Minh',
     author: 'Không rõ tác giả',
     intro: 'Bài phú cô đọng nhất của Tử Vi Đẩu Số, khoảng 1.500 chữ, tóm lại những nguyên lý cốt lõi mà người học Tử Vi nào cũng phải đọc.',
@@ -114,7 +112,6 @@ export const BOOKS: ClassicBook[] = [
   {
     slug: 'toan-tap',
     title: 'Tử Vi Đẩu Số Toàn Tập',
-    hanTitle: '紫微斗数全集',
     era: 'Đời Minh',
     author: 'Tương truyền do Trần Đoàn truyền lại',
     intro: 'Một trong những sách gốc quan trọng nhất của Tử Vi Đẩu Số, tương truyền do Trần Đoàn (Hy Di tiên sinh) đời Tống truyền lại.',
@@ -177,7 +174,6 @@ export const BOOKS: ClassicBook[] = [
   {
     slug: 'toan-thu',
     title: 'Tử Vi Đẩu Số Toàn Thư',
-    hanTitle: '紫微斗数全书',
     era: 'Đời Minh',
     author: 'La Hồng Tiên biên soạn',
     intro: 'Bộ sách có hệ thống nhất về Tử Vi Đẩu Số, nhấn mạnh quan hệ giữa mười hai cung và tứ hoá, là giáo trình chính của người học Tử Vi từ đời Thanh trở đi.',
