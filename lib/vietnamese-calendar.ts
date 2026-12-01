@@ -63,6 +63,26 @@ export function vietnamLunar(date: string) {
   return { day: jd - month.start + 1, month: month.month, year: month.year, leap: month.leap };
 }
 
+export function vietnamLunarMonthLength(date:string):number {
+  if(!isAlmanacDate(date))throw new RangeError('Ngày phải hợp lệ trong khoảng 1900–2100');
+  const year=Number(date.slice(0,4)),jd=julianDay(date);
+  const month=[...lunarMonths(year-1),...lunarMonths(year)].find(m=>m.start<=jd&&jd<m.end)!;
+  return month.end-month.start;
+}
+
+/** Inverse of the Vietnamese UTC+7 calendar, including the partial lunar year
+ * 1899 covered by January 1900. Never silently substitute a regular/leap month. */
+export function solarFromVietnamLunar(input:{day:number;month:number;year:number;leap:boolean}):string {
+  const {day,month,year,leap}=input;
+  if(!Number.isInteger(day)||day<1||day>30||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(year)||year<1899||year>2100||typeof leap!=='boolean')throw new RangeError('Kiểm tra ngày âm (1–30), tháng (1–12) và năm (1899–2100).');
+  const period=[...lunarMonths(year-1),...lunarMonths(year)].find(m=>m.year===year&&m.month===month&&m.leap===leap);
+  if(!period)throw new RangeError(`Năm ${year} không có tháng ${month}${leap?' nhuận':''}. Hãy kiểm tra lại lựa chọn tháng nhuận.`);
+  if(day>period.end-period.start)throw new RangeError(`Tháng ${month}${leap?' nhuận':''} năm ${year} chỉ có ${period.end-period.start} ngày, không có ngày ${day}.`);
+  const date=new Date((period.start+day-1-2440588)*86400000).toISOString().slice(0,10);
+  if(!isAlmanacDate(date))throw new RangeError('Ngày dương tương ứng nằm ngoài khoảng hỗ trợ 01/01/1900–31/12/2100.');
+  return date;
+}
+
 export const SOLAR_TERMS = ['Xuân phân', 'Thanh minh', 'Cốc vũ', 'Lập hạ', 'Tiểu mãn', 'Mang chủng',
   'Hạ chí', 'Tiểu thử', 'Đại thử', 'Lập thu', 'Xử thử', 'Bạch lộ', 'Thu phân', 'Hàn lộ', 'Sương giáng',
   'Lập đông', 'Tiểu tuyết', 'Đại tuyết', 'Đông chí', 'Tiểu hàn', 'Đại hàn', 'Lập xuân', 'Vũ thủy', 'Kinh trập'];

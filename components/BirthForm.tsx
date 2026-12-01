@@ -1,21 +1,23 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {isAlmanacDate} from '@/lib/almanac-date';
 import { CANH_GIO, inputToQuery, validateInput, type BirthInput } from '@/lib/birth-input';
 
-export default function BirthForm({onCreated,submitLabel='Lập lá số'}:{onCreated?:(input:BirthInput)=>Promise<void>;submitLabel?:string}={}) {
+export default function BirthForm({onCreated,submitLabel='Lập lá số',initialDate}:{onCreated?:(input:BirthInput)=>Promise<void>;submitLabel?:string;initialDate?:string}={}) {
   const router = useRouter();
   const thisYear = new Date().getFullYear();
+  const preset=initialDate&&isAlmanacDate(initialDate)?initialDate.split('-'):null;
   const [f, setF] = useState({
     name: '',
     gender: 'nam' as BirthInput['gender'],
     calendar: 'duong' as BirthInput['calendar'],
-    day: '',
-    month: '',
-    yearB: '',
+    day: preset?String(Number(preset[2])):'',
+    month: preset?String(Number(preset[1])):'',
+    yearB: preset?.[0]||'',
     hour: '6',
     leap: false,
-    year: String(thisYear),
+    year: String(Math.max(thisYear,Number(preset?.[0]||0))),
   });
   const [err, setErr] = useState('');
   const [busy,setBusy]=useState(false);

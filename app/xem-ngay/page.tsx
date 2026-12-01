@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata() { return almanacMetadata(vietnamToday(), true); }
 export default async function XemNgayPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { date, ngay, thang, nam, viec } = await searchParams;
-  const activity = parseActivity(viec);
+  const activity = parseActivity(Array.isArray(viec)?viec[0]:viec);
   if (date !== undefined) {
     if (typeof date !== 'string' || !isAlmanacDate(date)) notFound();
     redirect(almanacHref(date,activity));
@@ -19,5 +19,5 @@ export default async function XemNgayPage({ searchParams }: { searchParams: Prom
     if (!selected) notFound();
     redirect(almanacHref(selected,activity));
   }
-  return <AlmanacPage date={vietnamToday()} isToday />;
+  return <AlmanacPage date={vietnamToday()} activity={activity} isToday />;
 }

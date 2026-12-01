@@ -1,10 +1,12 @@
 import { getAlmanacDay, vietnamToday } from '@/lib/almanac';
 import AlmanacTodayRefresh from './AlmanacTodayRefresh';
 import { formatVietnamDate } from '@/lib/almanac-date';
+import {calendarRating} from '@/lib/almanac-verdict';
 
 export default function TodayAlmanacWidget() {
   const date = vietnamToday();
   const today = getAlmanacDay(date);
+  const rating = calendarRating(today.assessments.xuatHanh.status, 'xuatHanh');
 
   return (
     <section className="site-container my-10" aria-labelledby="today-almanac-heading">
@@ -30,6 +32,11 @@ export default function TodayAlmanacWidget() {
             <p className="mt-1.5 text-sm font-medium text-[#5c4a35]">
               {today.lunarFullText} · <span className="text-[#8c6729]">Can Chi ngày: <b>{today.canChiDay}</b></span>
             </p>
+            <div className={`today-rating is-${rating.status}`}>
+              <strong>{rating.symbol} {rating.label} cho xuất hành</strong>
+              <p>{rating.description}</p>
+              <a href={`/xem-ngay/${date}?viec=xuatHanh#ket-luan-ngay`}>Xem chi tiết hoặc chọn việc khác →</a>
+            </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
               <span
@@ -76,6 +83,7 @@ export default function TodayAlmanacWidget() {
               <span>Xem Lịch Vạn Niên & Chọn Ngày</span>
               <span aria-hidden="true">→</span>
             </a>
+            <a className="text-sm font-semibold text-son underline" href="/doi-ngay-am-duong">Đổi ngày âm ↔ dương</a>
             <span className="text-xs text-[#8a7762]">
               Xem ngày tốt cưới hỏi, khai trương, xuất hành...
             </span>

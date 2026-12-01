@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './fonts.css';
 import './site.css';
 import SiteHeader from '@/components/SiteHeader';
 import BrandLogo from '@/components/BrandLogo';
@@ -21,11 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700&display=swap"
-        />
+        <link rel="preload" href="/fonts/be-vietnam-pro/regular-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/be-vietnam-pro/regular-vietnamese.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <a href="#noi-dung" className="skip-link">Đến nội dung chính</a>
@@ -35,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer no-print">
           <div className="site-footer-grid">
             <div className="site-footer-brand"><BrandLogo/><p>Một nơi để lập lá số, tìm hiểu Tử Vi và lưu lại những góc nhìn dành cho bạn.</p><span>TỬ VI ĐẨU SỐ · TRI THỨC TRUYỀN THỐNG</span></div>
-            <nav aria-label="Kiến thức Tử Vi"><h2>Khám phá</h2><a href="/huong-dan">Hướng dẫn đọc lá số</a><a href="/sao">14 chính tinh</a><a href="/co-thu">Cổ thư</a><a href="/xem-ngay">Xem ngày tốt xấu</a><a href="/xin-xam">Xin xăm Quan Âm</a><a href="/hop-tuoi">Xem bói hợp tuổi</a><a href="/phuong-phap">Phương pháp và nguồn</a></nav>
+            <nav aria-label="Kiến thức Tử Vi"><h2>Khám phá</h2><a href="/huong-dan">Hướng dẫn đọc lá số</a><a href="/sao">14 chính tinh</a><a href="/co-thu">Cổ thư</a><a href="/xem-ngay">Xem ngày tốt xấu</a><a href="/doi-ngay-am-duong">Đổi ngày âm dương</a><a href="/xin-xam">Xin xăm Quan Âm</a><a href="/hop-tuoi">Xem bói hợp tuổi</a><a href="/phuong-phap">Phương pháp và nguồn</a></nav>
             <nav aria-label="Thông tin website"><h2>Thông tin & hỗ trợ</h2><a href="/chinh-sach/gioi-thieu">Giới thiệu / liên hệ</a><a href="/chinh-sach/dieu-khoan">Điều khoản</a><a href="/chinh-sach/bao-mat">Bảo mật</a><a href="/chinh-sach/hoan-tien">Hoàn tiền</a></nav>
           </div>
           <div className="site-footer-bottom"><p>Nội dung mang tính tham khảo, giải trí; không thay thế tư vấn chuyên môn.</p><a href="/#lap-la-so">Lập lá số của bạn <span aria-hidden="true">↗</span></a></div>

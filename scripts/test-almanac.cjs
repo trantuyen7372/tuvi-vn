@@ -21,14 +21,14 @@ test('Kết luận nhanh phân biệt việc tốt, kiêng, trái chiều và th
   const input=fixture('unknown');input.xuatHanh.status='recommended';input.cuoiHoi.status='avoid';
   const result=summarizeDay(input);assert.equal(result.status,'mixed');assert.deepEqual(result.groups.recommended,['xuatHanh']);assert.deepEqual(result.groups.avoid,['cuoiHoi']);assert.equal(result.groups.unknown.length,ids.length-2);
   assert.match(activityVerdict('xuatHanh','recommended').title,/Ngày tốt cho xuất hành/);
-  assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên kiêng cưới gả/);
+  assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên tránh cưới gả/);
   assert.match(activityVerdict('khaiTruong','unknown').title,/Ngày bình thường/);
-  assert.match(activityVerdict('xuatHanh','mixed').description,/thay đổi trong ngày/);
+  assert.match(activityVerdict('xuatHanh','mixed').description,/thay đổi theo giờ/);
   assert.equal(calendarRating('recommended','xuatHanh').label,'Ngày tốt');
   assert.equal(calendarRating('avoid','cuoiHoi').label,'Ngày xấu');
   assert.equal(calendarRating('mixed','all').label,'Ngày bình thường');
   assert.match(calendarRating('mixed','all').description,/tùy công việc/);
-  assert.match(calendarRating('mixed','xuatHanh').description,/căn cứ thuận và kiêng/);
+  assert.match(calendarRating('mixed','xuatHanh').description,/điểm thuận lợi.*điều cần tránh/);
   assert.equal(calendarRating('unknown','all').label,'Ngày bình thường');
   assert.equal(calendarRating('unknown','all').short,'BT');
   assert.equal(calendarRating('recommended','xuatHanh').context,'Cho việc: Xuất hành');
@@ -115,7 +115,7 @@ test('Hồi quy: trực Thành và hoàng đạo không lấn át việc bị b�
   assert.ok(day.sourcePeriods[0].ji.includes('嫁娶'));
   assert.equal(day.assessments.cuoiHoi.status,'avoid');
   assert.equal(day.suitableFor.cuoiHoi,false); assert.equal(day.suitableFor.khaiTruong,false);
-  assert.ok(day.assessments.cuoiHoi.periods[0].reasons.some(r=>r.includes('Bảng kiêng ghi')));
+  assert.ok(day.assessments.cuoiHoi.periods[0].reasons.some(r=>r.includes('Nên tránh')));
 });
 
 test('Đối chiếu đủ 60 ngày Can Chi × 12 giờ với bảng giờ nguồn', () => {

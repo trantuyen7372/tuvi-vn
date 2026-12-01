@@ -387,7 +387,18 @@ export interface AlmanacDay {
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
+// Public, deterministic data only. Bounded per-process LRU; clones keep callers
+// from changing another request's result. A deployment resets the rule version.
+const dayCache = new Map<string, AlmanacDay>();
 export function getAlmanacDay(dateStr: string): AlmanacDay {
+  const cached = dayCache.get(dateStr);
+  if (cached) { dayCache.delete(dateStr); dayCache.set(dateStr, cached); return structuredClone(cached); }
+  const result = calculateAlmanacDay(dateStr);
+  if (dayCache.size >= 512) dayCache.delete(dayCache.keys().next().value!);
+  dayCache.set(dateStr, result);
+  return structuredClone(result);
+}
+function calculateAlmanacDay(dateStr: string): AlmanacDay {
   if (!isAlmanacDate(dateStr)) throw new RangeError('Ngày không hợp lệ hoặc ngoài khoảng 1900–2100');
   const [y, m, d] = dateStr.split('-').map(Number);
   const dayOfWeekIndex = new Date(`${dateStr}T12:00:00Z`).getUTCDay();

@@ -57,12 +57,12 @@ export const ACTIVITY_GROUPS: {label:string; ids:ActivityId[]}[] = [
   {label:'Đi lại',ids:['xuatHanh']},
 ];
 export function folkloreCautions(taboos:string[]):string[] {
-  return taboos.length ? [`Ngày trùng ${taboos.join(', ')} theo bảng dân gian. Đây là lưu ý riêng; chưa xác minh phạm vi kiêng theo từng công việc nên không tự đổi kết luận của bảng nên/kiêng.`] : [];
+  return taboos.length ? [`Ngày này trùng ${taboos.join(', ')} theo quan niệm dân gian. Đây là lưu ý thêm; bạn vẫn nên xem đánh giá riêng cho việc mình định làm.`] : [];
 }
 export type AssessmentStatus = 'recommended' | 'avoid' | 'mixed' | 'unknown';
 export const ASSESSMENT_LABELS: Record<AssessmentStatus, string> = {
-  recommended: 'Thuận theo bảng tra', avoid: 'Nên kiêng theo bảng tra',
-  mixed: 'Có ý kiến khác nhau', unknown: 'Bình thường',
+  recommended: 'Nên làm', avoid: 'Nên tránh',
+  mixed: 'Cần cân nhắc', unknown: 'Bình thường',
 };
 
 export interface ActivityPeriod {
@@ -76,21 +76,21 @@ export interface ActivityAssessment {
 
 function assessPeriod(period: ActivityPeriod, activity: ActivityId) {
   if(activity === 'cauTai')return {from:period.from,to:period.to,month:period.month,status:'unknown' as const,
-    reasons:['Bảng ngày lunar-typescript 1.8.6 không có dữ liệu riêng cho Cầu tài. Không suy ra từ Thu, nạp tài, khai trương hoặc điều kiêng chung. Hãy chọn đúng công việc cần tra.']};
+    reasons:['Hiện chưa có thông tin riêng cho việc cầu tài. Các việc như thu nạp tài hay khai trương được đánh giá riêng, nên bạn hãy chọn đúng việc mình định làm.']};
   const codes: string[] = ACTIVITY_RULES[activity].codes;
   const positives = period.yi.filter(c => codes.includes(c));
   const negatives = period.ji.filter(c => codes.includes(c));
   const allCodes = [...period.yi, ...period.ji];
   const reasons: string[] = [];
-  if (positives.length) reasons.push(`Bảng nên làm ghi: ${positives.map(activityLabel).join(', ')}.`);
-  if (negatives.length) reasons.push(`Bảng kiêng ghi: ${negatives.map(activityLabel).join(', ')}.`);
+  if (positives.length) reasons.push(`Nên làm: ${positives.map(activityLabel).join(', ')}.`);
+  if (negatives.length) reasons.push(`Nên tránh: ${negatives.map(activityLabel).join(', ')}.`);
   const allForbidden = allCodes.includes('诸事不宜');
   const otherForbidden = allCodes.includes('馀事勿取') && positives.length === 0;
-  if (allForbidden) reasons.push('Nguồn ghi không nên khởi sự các việc.');
-  if (otherForbidden) reasons.push('Nguồn chỉ cho phép các việc đã liệt kê; công việc này không được ghi trong nhóm nên làm.');
+  if (allForbidden) reasons.push('Theo lịch cổ truyền, ngày này nên tránh khởi sự.');
+  if (otherForbidden) reasons.push('Theo lịch cổ truyền, chỉ nên làm những việc trong danh sách nên làm; công việc này không nằm trong danh sách đó.');
   const negative = negatives.length > 0 || allForbidden || otherForbidden;
   const status: AssessmentStatus = positives.length ? (negative ? 'mixed' : 'recommended') : negative ? 'avoid' : 'unknown';
-  if (status === 'unknown') reasons.push('Nguồn không ghi rõ nên hay kiêng công việc này; không suy diễn từ tên trực hoặc số lượng sao.');
+  if (status === 'unknown') reasons.push('Lịch tham khảo chưa nêu rõ việc này nên làm hay nên tránh trong ngày.');
   return { from: period.from, to: period.to, month: period.month, status, reasons };
 }
 

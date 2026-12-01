@@ -25,10 +25,10 @@ try{
   await page.getByRole('link',{name:'Tìm & so sánh ngày →'}).click();await expect(page.locator('h1')).toHaveText('Tìm & so sánh ngày');
   await expect(page.getByLabel('Từ ngày')).toHaveValue('01/12/2026');await expect(page.getByLabel('Việc cần làm')).toHaveValue('xuatHanh');
   await page.getByLabel('Từ ngày').fill('01/12/2026');await page.getByLabel('Đến ngày').fill('31/12/2026');await page.getByRole('button',{name:'Tìm ngày',exact:true}).click();
-  await expect(page.locator('#planner-results-title')).toHaveText('Xuất hành');await expect(page.locator('.planner-results')).toContainText('Đã đối chiếu 31 ngày');
+  await expect(page.locator('#planner-results-title')).toHaveText('Xuất hành');await expect(page.locator('.planner-results')).toContainText('Trong khoảng này có 31 ngày');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
   await page.getByLabel('Hiển thị',{exact:true}).selectOption('all');await expect(page.locator('.planner-day')).toHaveCount(31);
-  await page.locator('.planner-day').first().getByText('Xem căn cứ',{exact:true}).click();await expect(page.locator('.planner-day').first().locator('.planner-reasons')).toBeVisible();
+  await page.locator('.planner-day').first().getByText('Xem giải thích',{exact:true}).click();await expect(page.locator('.planner-day').first().locator('.planner-reasons')).toBeVisible();
   pass('Từ trang lịch vào tìm kiếm, ngày hiển thị kiểu Việt Nam trong locale Mỹ, lọc đủ 31 ngày và mở căn cứ');
   const {rangePreset}=require('../lib/almanac-ranges.ts'),{vietnamToday}=require('../lib/almanac-date.ts');
   for(const [preset,name,count] of [['7','7 ngày tới',7],['30','30 ngày tới',30],['90','90 ngày tới',90],['nextMonth','Tháng sau',null]]){
@@ -38,7 +38,7 @@ try{
     await expect(page.getByLabel('Từ ngày')).toHaveValue(range.from.split('-').reverse().join('/'));
     await expect(page.getByLabel('Đến ngày')).toHaveValue(range.to.split('-').reverse().join('/'));
     expect(new URL(page.url()).searchParams.has('khoang')).toBe(false);
-    if(count)await expect(page.locator('.planner-results')).toContainText('Đã đối chiếu '+count+' ngày');
+    if(count)await expect(page.locator('.planner-results')).toContainText('Trong khoảng này có '+count+' ngày');
     await expect(page.getByLabel('Việc cần làm')).toHaveValue('xuatHanh');
   }
   await page.goto(base+'/xem-ngay/tim-ngay?tu=2026-12-01&den=2026-12-31&viec=xuatHanh');
@@ -52,14 +52,14 @@ try{
   await page.getByRole('button',{name:'Áp dụng khoảng ngày',exact:true}).click();
   await expect(page.getByRole('button',{name:'Chọn trên lịch',exact:true})).toBeFocused();
   await expect(page.getByLabel('Từ ngày')).toHaveValue('30/12/2026');await expect(page.getByLabel('Đến ngày')).toHaveValue('05/01/2027');
-  await page.getByRole('button',{name:'Tìm ngày',exact:true}).click();await expect(page.locator('.planner-results')).toContainText('Đã đối chiếu 7 ngày');
+  await page.getByRole('button',{name:'Tìm ngày',exact:true}).click();await expect(page.locator('.planner-results')).toContainText('Trong khoảng này có 7 ngày');
   await page.getByLabel('Từ ngày').fill('01/01/2026');await page.getByLabel('Đến ngày').fill('04/04/2026');
   await page.getByRole('button',{name:'Chọn trên lịch',exact:true}).click();await page.getByRole('button',{name:'Áp dụng khoảng ngày',exact:true}).click();
   await expect(page.locator('.planner-picker-panel [role=alert]')).toContainText('93 ngày');await page.getByRole('button',{name:'Đóng lịch',exact:true}).click();
   await page.goto(base+'/xem-ngay/tim-ngay?tu=2026-12-01&den=2026-12-31&viec=xuatHanh');await page.getByLabel('Hiển thị',{exact:true}).selectOption('all');
   pass('Chọn nhanh 7/30/90 ngày và tháng sau, URL cố định, lịch tiếng Việt chọn xuyên năm bằng bàn phím và chặn khoảng quá dài');
   const checkboxes=page.locator('.planner-check input');await checkboxes.first().focus();await page.keyboard.press('Space');for(let i=1;i<3;i++)await checkboxes.nth(i).check();await expect(checkboxes.nth(3)).toBeDisabled();
-  await page.getByRole('button',{name:'So sánh đã chọn',exact:true}).click();await expect(page.locator('.planner-compare-day')).toHaveCount(3);await expect(page.locator('.planner-compare-day').first()).toContainText('Căn cứ cho xuất hành');
+  await page.getByRole('button',{name:'So sánh đã chọn',exact:true}).click();await expect(page.locator('.planner-compare-day')).toHaveCount(3);await expect(page.locator('.planner-compare-day').first()).toContainText('Giải thích cho việc xuất hành');
   const calendarExport=page.locator('#so-sanh .almanac-export');await calendarExport.locator('summary').click();
   await calendarExport.getByLabel('Nhắc trước',{exact:true}).selectOption('1');
   await calendarExport.screenshot({path:out+'/calendar-export.png'});
@@ -108,7 +108,7 @@ try{
     await page.goto(base+'/xem-ngay/tim-ngay?'+query);await expect(page.locator('.planner-error[role=alert]')).toBeVisible();await expect(page.locator('.planner-day')).toHaveCount(0);
   }
   pass('URL sai ngày, khoảng đảo ngược/quá rộng, công việc lạ và hơn 3 ngày đều báo lỗi có thể sửa');
-  const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const fallback=await noJS.newPage();await fallback.goto(base+'/xem-ngay/tim-ngay?tu=2026-12-01&den=2026-12-07&viec=xuatHanh');await fallback.getByLabel('Từ ngày').fill('01/01/2027');await fallback.getByLabel('Đến ngày').fill('15/01/2027');await fallback.getByRole('button',{name:'Tìm ngày',exact:true}).click();await expect(fallback.locator('.planner-results')).toContainText('Đã đối chiếu 15 ngày');await fallback.getByRole('button',{name:'7 ngày tới',exact:true}).click();await expect(fallback.locator('.planner-results')).toContainText('Đã đối chiếu 7 ngày');expect(new URL(fallback.url()).searchParams.has('khoang')).toBe(false);await noJS.close();
+  const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const fallback=await noJS.newPage();await fallback.goto(base+'/xem-ngay/tim-ngay?tu=2026-12-01&den=2026-12-07&viec=xuatHanh');await fallback.getByLabel('Từ ngày').fill('01/01/2027');await fallback.getByLabel('Đến ngày').fill('15/01/2027');await fallback.getByRole('button',{name:'Tìm ngày',exact:true}).click();await expect(fallback.locator('.planner-results')).toContainText('Trong khoảng này có 15 ngày');await fallback.getByRole('button',{name:'7 ngày tới',exact:true}).click();await expect(fallback.locator('.planner-results')).toContainText('Trong khoảng này có 7 ngày');expect(new URL(fallback.url()).searchParams.has('khoang')).toBe(false);await noJS.close();
   pass('Tìm ngày vẫn hoạt động bằng form GET khi tắt JavaScript');
   expect(errors).toEqual([]);pass('Không có lỗi JavaScript, hydration hoặc HTTP 5xx');
   fs.writeFileSync(out+'/report.json',JSON.stringify({passed:checks.length,checks},null,2)+'\n');

@@ -75,9 +75,9 @@ try{
   pass('Dải tuần chuyển qua tháng giữ công việc; chọn tháng/năm qua năm nhuận; bật/tắt Can Chi không đổi ngày');
   for(const [date,activity,status,title] of [
     ['2026-12-03','xuatHanh','recommended','Ngày tốt cho xuất hành'],
-    ['2026-02-17','cuoiHoi','avoid','Ngày nên kiêng cưới gả'],
+    ['2026-02-17','cuoiHoi','avoid','Ngày nên tránh cưới gả'],
     ['2026-12-02','khaiTruong','unknown','Ngày bình thường cho khai trương'],
-    ['2026-12-07','xuatHanh','mixed','Cần cân nhắc việc xuất hành'],
+    ['2026-12-07','xuatHanh','mixed','Cần cân nhắc khi xuất hành'],
   ]){
     await page.goto(`${base}/xem-ngay/${date}?viec=${activity}`);
     await expect(page.locator('#day-verdict-title')).toHaveText(title);
@@ -88,8 +88,8 @@ try{
     await expect(page.locator('.day-overview-rating')).toContainText(visibleLabels[status][0]);
     await expect(page.locator('.month-day[aria-current=date] .month-rating')).toHaveText(visibleLabels[status][1]);
     await expect(page.locator('.day-week-strip a[aria-current=date] small')).toHaveText(visibleLabels[status][1]);
-    if(status==='mixed')await expect(page.locator('.day-rating-description')).toContainText('cần cân nhắc');
-    if(status==='unknown')await expect(page.locator('.day-rating-description')).toContainText('chưa ghi riêng');
+    if(status==='mixed')await expect(page.locator('.day-rating-description')).toContainText('điều cần tránh');
+    if(status==='unknown')await expect(page.locator('.day-rating-description')).toContainText('chưa nêu rõ');
     const order=await page.evaluate(()=>document.querySelector('#ket-luan-ngay').compareDocumentPosition(document.querySelector('.day-sheet')));
     expect(order&2).toBeTruthy();
     await expect(page.locator('.month-verdict-legend')).toContainText('Bình thường (BT)');
@@ -100,8 +100,8 @@ try{
     await page.locator('#ket-luan-ngay').screenshot({path:`${out}/verdict-${status}.png`});
   }
   await expect(page.locator('.day-verdict-periods')).toContainText('09:52:31');
-  await expect(page.locator('.day-verdict-periods')).toContainText('Tốt cho việc này');
-  await expect(page.locator('.day-verdict-periods')).toContainText('Nên tránh việc này');
+  await expect(page.locator('.day-verdict-periods')).toContainText('Nên làm');
+  await expect(page.locator('.day-verdict-periods')).toContainText('Nên tránh');
   await page.goto(base+'/xem-ngay/2026-12-03?viec=all');
   expect(await page.locator('.day-verdict-group a').count()).toBe(24);
   expect(await page.locator('#day-activity optgroup').count()).toBe(5);
@@ -115,11 +115,11 @@ try{
   }
   await page.goto(base+'/xem-ngay/2026-11-30?viec=donNha');
   await expect(page.locator('#ket-luan-ngay .day-folklore-note')).toContainText('Tam Nương');
-  await expect(page.locator('#ket-luan-ngay .day-folklore-note')).toContainText('không tự đổi kết luận');
+  await expect(page.locator('#ket-luan-ngay .day-folklore-note')).toContainText('đánh giá riêng');
   for(const date of ['2026-12-02','2026-11-30']){
     await page.goto(base+`/xem-ngay/${date}?viec=cauTai`);
     await expect(page.locator('#day-verdict-title')).toHaveText('Ngày bình thường cho cầu tài');
-    await expect(page.locator('.day-focused-result')).toContainText('không có dữ liệu riêng cho Cầu tài');
+    await expect(page.locator('.day-focused-result')).toContainText('chưa có thông tin riêng cho việc cầu tài');
   }
   await page.goto(base+'/xem-ngay/2026-12-03?viec=all');
   pass('24 công việc chia 5 nhóm, 18 mục mới đồng bộ kết quả/URL/lịch; cảnh báo dân gian riêng và URL Cầu tài cũ không suy diễn');
@@ -160,8 +160,8 @@ try{
   await expect(page.locator('.day-work-group')).toHaveCount(5);
   await page.locator('.day-work-group>summary').filter({hasText:'Cưới hỏi'}).click();
   const wedding=page.locator('#danh-gia-cong-viec .day-assessment').filter({has:page.locator('summary>b',{hasText:'Cưới gả'})});
-  await expect(wedding.locator('summary')).toContainText('Nên kiêng theo bảng tra');
-  await wedding.locator('summary').click();await expect(wedding).toContainText('Bảng kiêng ghi: Cưới gả');
+  await expect(wedding.locator('summary')).toContainText('Nên tránh');
+  await wedding.locator('summary').click();await expect(wedding).toContainText('Nên tránh: Cưới gả');
   await page.goto(base+'/xem-ngay/2026-12-02?viec=all');
   await page.locator('.day-work-group>summary').filter({hasText:'Kinh doanh'}).click();
   const opening=page.locator('#danh-gia-cong-viec .day-assessment').filter({has:page.locator('summary>b',{hasText:'Khai trương'})});
@@ -184,7 +184,7 @@ try{
   await expect(page.locator('.day-focused-result')).toContainText('Cưới gả');
   await expect(page.locator('.month-active-filter')).toContainText('Cưới gả');
   await expect(page).toHaveURL(/viec=cuoiHoi/);
-  await expect(page.locator('.month-note[role=status]')).toContainText('ngày được ghi tốt');
+  await expect(page.locator('.month-note[role=status]')).toContainText('ngày tốt cho việc này');
   await page.getByRole('link',{name:'Tháng sau',exact:true}).click();
   await expect(page).toHaveURL(/\/xem-ngay\/2026-12-01\?viec=cuoiHoi#lich-thang$/);
   await expect(page.locator('h1')).toContainText('01/12/2026');
@@ -215,15 +215,15 @@ try{
   await expect(page.locator('.day-assessment-grid details').first().locator('.day-assessment-reasons')).toBeVisible();
   pass('Bộ chọn ngày chặn ngày sai, reload giữ bộ lọc; sao chép đúng liên kết; về tổng quan và mở lý do bằng bàn phím');
   await page.goto(base+'/xem-ngay/2026-12-03?viec=xuatHanh');
-  await expect(page.locator('.day-focused-result')).toContainText('Thuận theo bảng tra');
+  await expect(page.locator('.day-focused-result')).toContainText('Nên làm');
   await page.locator('.day-assessment-panel').screenshot({path:`${out}/focused-result.png`});
   await expect(page.locator('.day-suggestions a').first()).toBeVisible();
   await page.locator('.day-suggestions a').first().click();
   await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');
-  await expect(page.locator('.day-focused-result')).toContainText('Thuận theo bảng tra');
+  await expect(page.locator('.day-focused-result')).toContainText('Nên làm');
   pass('Gợi ý ngày thuận tiếp theo mở đúng ngày và giữ công việc đã chọn');
   await page.goto(base+'/xem-ngay/2026-12-31?viec=xuatHanh');
-  const alternative=page.locator('.day-alternatives a').first();await expect(alternative).toContainText('2027');await expect(alternative.locator('small')).toContainText('Bảng nên làm ghi');
+  const alternative=page.locator('.day-alternatives a').first();await expect(alternative).toContainText('2027');await expect(alternative.locator('small')).toContainText('Nên làm');
   await alternative.click();await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');await expect(page.locator('#day-verdict-title')).toHaveText('Ngày tốt cho xuất hành');
   await page.goto(base+'/xem-ngay/2100-12-31?viec=xuatHanh');await expect(page.locator('.day-alternatives')).toContainText('ngày cuối');await expect(page.locator('.day-alternatives a')).toHaveCount(0);
   pass('Gợi ý ngày thay thế xuyên năm có lý do đúng công việc và dừng tại giới hạn năm 2100');

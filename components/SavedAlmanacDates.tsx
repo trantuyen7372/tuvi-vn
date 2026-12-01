@@ -1,6 +1,6 @@
 'use client';
 import './saved-almanac.css';
-import {useEffect,useId,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import Link from 'next/link';
 import type {SavedDate} from '@/lib/customers/saved-dates';
 import {ACTIVITY_RULES,type ActivityId} from '@/lib/almanac-activities';
@@ -10,8 +10,8 @@ import {AUTH_CHANGED,AUTH_STORAGE_KEY} from '@/lib/customers/client';
 import AlmanacCalendarExport from './AlmanacCalendarExport';
 
 export const SAVED_DATES_CHANGED='tuvi:saved-dates-changed';
-async function request(method='GET',body?:unknown){
-  const response=await fetch('/api/account/dates',{method,cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+async function request(method='GET',body?:unknown,signal?:AbortSignal){
+  const response=await fetch('/api/account/dates',{method,cache:'no-store',signal,headers:method==='GET'?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
   const result=await response.json();
   if(response.status===401)return null;
   if(!response.ok)throw Error(result.error||'Không thể lưu thay đổi. Vui lòng thử lại.');
@@ -41,8 +41,22 @@ export function SaveAlmanacDate({date,activity}:{date:string;activity:ActivityId
 
 export default function SavedAlmanacDates(){
   const[dates,setDates]=useState<SavedDate[]>([]),[loading,setLoading]=useState(true),[guest,setGuest]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
-  async function load(){try{const data=await request();setGuest(!data);setDates(data?.dates||[]);setError('');}catch(e){setError((e as Error).message);}finally{setLoading(false);}}
-  useEffect(()=>{void load();const refresh=()=>void load(),storage=(e:StorageEvent)=>{if(e.key===AUTH_STORAGE_KEY)refresh();};window.addEventListener(SAVED_DATES_CHANGED,refresh);window.addEventListener(AUTH_CHANGED,refresh);window.addEventListener('focus',refresh);window.addEventListener('storage',storage);return()=>{window.removeEventListener(SAVED_DATES_CHANGED,refresh);window.removeEventListener(AUTH_CHANGED,refresh);window.removeEventListener('focus',refresh);window.removeEventListener('storage',storage);};},[]);
+  const mounted=useRef(false),sequence=useRef(0),identityGeneration=useRef(0),controller=useRef<AbortController|null>(null),owner=useRef<string|null>(null);
+  function clearPrivate(){identityGeneration.current++;setDates([]);setMessage('');setBusy(false);}
+  async function load(){
+    controller.current?.abort();const active=new AbortController();controller.current=active;const seq=++sequence.current;
+    try{const data=await request('GET',undefined,active.signal);if(!mounted.current||active.signal.aborted||seq!==sequence.current)return;
+      if(data&&(typeof data.customerId!=='string'||!Array.isArray(data.dates)))throw Error('Không thể kiểm tra tài khoản. Vui lòng thử lại.');
+      if(owner.current&&owner.current!==data?.customerId)clearPrivate();
+      owner.current=data?.customerId||null;setGuest(!data);setDates(data?.dates||[]);setError('');
+    }catch(e){if(mounted.current&&!active.signal.aborted&&seq===sequence.current)setError((e as Error).message);}
+    finally{if(mounted.current&&seq===sequence.current)setLoading(false);}
+  }
+  useEffect(()=>{
+    mounted.current=true;void load();const refresh=()=>void load(),auth=()=>{clearPrivate();setLoading(true);void load();},storage=(e:StorageEvent)=>{if(e.key===AUTH_STORAGE_KEY)auth();};
+    window.addEventListener(SAVED_DATES_CHANGED,refresh);window.addEventListener(AUTH_CHANGED,auth);window.addEventListener('focus',refresh);window.addEventListener('storage',storage);
+    return()=>{mounted.current=false;sequence.current++;controller.current?.abort();window.removeEventListener(SAVED_DATES_CHANGED,refresh);window.removeEventListener(AUTH_CHANGED,auth);window.removeEventListener('focus',refresh);window.removeEventListener('storage',storage);};
+  },[]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{if(!loading&&window.location.hash==='#ngay-da-luu')document.getElementById('ngay-da-luu')?.scrollIntoView({block:'start'});},[loading]);
   return <section id="ngay-da-luu" className="saved-dates-section rounded-xl border border-[#d9c7a3] bg-white p-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Ngày đã lưu <span className="text-sm font-normal">({dates.length}/100)</span></h2><Link className="btn-outline" href="/xem-ngay/tim-ngay">Tìm thêm ngày</Link></div>
@@ -56,7 +70,7 @@ export default function SavedAlmanacDates(){
       <div className="flex flex-wrap items-center gap-4"><Link className="underline" href={almanacHref(d.date,d.activity)}>Xem ngày</Link><Link className="underline" href={`/xem-ngay/tim-ngay?viec=${d.activity}&ngay=${d.date}#so-sanh`}>Đưa vào so sánh</Link></div>
       <AlmanacCalendarExport entries={[d]}/>
       <SaveAlmanacDate date={d.date} activity={d.activity}/>
-      <button type="button" className="mt-3 text-sm text-son underline" disabled={busy} onClick={async()=>{if(!confirm('Xóa ngày và ghi chú đã lưu này?'))return;setBusy(true);setMessage('');try{const data=await request('DELETE',{id:d.id});if(!data){setGuest(true);setDates([]);return;}setMessage('Đã xóa ngày và ghi chú.');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Xóa ngày đã lưu</button>
+      <button type="button" className="mt-3 text-sm text-son underline" disabled={busy} onClick={async()=>{if(!confirm('Xóa ngày và ghi chú đã lưu này?'))return;const generation=identityGeneration.current;setBusy(true);setMessage('');try{const data=await request('DELETE',{id:d.id});if(!mounted.current||generation!==identityGeneration.current)return;if(!data){clearPrivate();owner.current=null;setGuest(true);return;}setMessage('Đã xóa ngày và ghi chú.');await load();}catch(e){if(mounted.current&&generation===identityGeneration.current)setError((e as Error).message);}finally{if(mounted.current&&generation===identityGeneration.current)setBusy(false);}}}>Xóa ngày đã lưu</button>
     </article>)}</div>
   </section>;
 }

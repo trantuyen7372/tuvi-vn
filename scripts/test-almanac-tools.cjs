@@ -1,0 +1,27 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript'),Module=require('node:module');
+const resolve=Module._resolveFilename;Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(process.cwd(),name.slice(2)):name,...args);};
+require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,file);
+const{solarFromVietnamLunar,vietnamLunar}=require('../lib/vietnamese-calendar.ts'),{shiftDate}=require('../lib/almanac-date.ts');
+const{convertCalendar}=require('../lib/calendar-conversion.ts'),{workMonth,matchesWorkStatus,WORK_PAGES}=require('../lib/almanac-work-pages.ts');
+const pass=name=>console.log('PASS '+name);
+for(const date of ['1900-01-01','1900-01-30','2024-02-29','2025-06-25','2025-07-25','2025-08-22','2030-02-02','2100-12-31'])assert.equal(solarFromVietnamLunar(vietnamLunar(date)),date);
+assert.equal(solarFromVietnamLunar({day:1,month:6,year:2025,leap:false}),'2025-06-25');assert.equal(solarFromVietnamLunar({day:1,month:6,year:2025,leap:true}),'2025-07-25');
+assert.equal(solarFromVietnamLunar({day:1,month:1,year:2030,leap:false}),'2030-02-02');
+pass('Đổi ngược đúng UTC+7: Tết 2030, tháng 6 thường/nhuận 2025, năm nhuận và hai biên 1900–2100');
+assert.throws(()=>solarFromVietnamLunar({day:30,month:6,year:2025,leap:true}),/chỉ có 29 ngày/);
+assert.throws(()=>solarFromVietnamLunar({day:1,month:1,year:2025,leap:true}),/không có tháng 1 nhuận/);
+for(const input of [{day:0,month:1,year:2025,leap:false},{day:31,month:1,year:2025,leap:false},{day:1,month:0,year:2025,leap:false},{day:1,month:1,year:1800,leap:false},{day:1,month:1,year:2025,leap:'1'},{day:1,month:1,year:1899,leap:false}])assert.throws(()=>solarFromVietnamLunar(input));
+pass('Không âm thầm đổi tháng nhuận, ngày 30 thiếu hoặc ngày ngoài khoảng hỗ trợ');
+let count=0;for(let date='1900-01-01';date<='2100-12-31';date=shiftDate(date,1)){assert.equal(solarFromVietnamLunar(vietnamLunar(date)),date);count++;}
+pass(`Toàn bộ ${count} ngày 1900–2100: dương → âm → dương khớp từng ngày`);
+assert.equal(convertCalendar({huong:'duong-am',ngayDuong:'02/02/2030'},'2026-12-01').lunar.day,1);
+assert.equal(convertCalendar({huong:'am-duong',ngayAm:'1',thangAm:'6',namAm:'2025',nhuan:'1'},'2026-12-01').solarDate,'2025-07-25');
+for(const query of [{huong:'bad'},{ngayDuong:'31/02/2026'},{ngayDuong:['01/12/2026']},{huong:'am-duong',ngayAm:'30',thangAm:'6',namAm:'2025',nhuan:'1'},{huong:'am-duong',ngayAm:'NaN'},{huong:'am-duong',nhuan:'yes'}])assert.throws(()=>convertCalendar(query,'2026-12-01'));
+pass('Form hai chiều nhận ngày Việt Nam, từ chối ngày sai, tham số lặp và lựa chọn nhuận sai');
+assert.equal(workMonth({thang:'2',nam:'2024'},'2026-12-01').to,'2024-02-29');assert.equal(workMonth({thang:'2',nam:'2100'},'2026-12-01').to,'2100-02-28');
+assert.deepEqual(workMonth({},'2026-12-01'),{year:2026,month:12,from:'2026-12-01',to:'2026-12-31',status:'recommended'});
+for(const q of [{thang:'0'},{thang:'13'},{nam:'1899'},{nam:'2101'},{thang:['2']},{trangThai:'guess'}])assert.throws(()=>workMonth(q,'2026-12-01'));
+assert.ok(matchesWorkStatus('mixed','normal'));assert.ok(matchesWorkStatus('unknown','normal'));assert.ok(!matchesWorkStatus('avoid','normal'));
+assert.deepEqual(WORK_PAGES.map(w=>w.activity),['cuoiHoi','khaiTruong','nhapTrach','dongTho','xuatHanh']);assert.equal(new Set(WORK_PAGES.map(w=>w.description)).size,5);
+pass('5 trang dùng đúng mã công việc, tháng hợp lệ và nhãn Bình thường không tự đổi đánh giá');
+console.log(JSON.stringify({passed:5,roundTrips:count}));

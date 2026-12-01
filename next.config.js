@@ -6,7 +6,7 @@ module.exports = {
   serverExternalPackages: ['@payos/node'],
   outputFileTracingExcludes: { '*': ['./data/**/*', './tm/**/*', './reports/**/*', './outputs/**/*', './storage/**/*', './.idea/**/*'] },
   async headers() {
-    return [{ source: '/:path*', headers: [
+    return [{source:'/fonts/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: contentSecurityPolicy({development:process.env.NODE_ENV==='development',https:process.env.SITE_URL?.startsWith('https://')}) },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       { key: 'Referrer-Policy', value: 'no-referrer' },

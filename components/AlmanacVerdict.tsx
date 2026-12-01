@@ -12,7 +12,7 @@ import { formatVietnamDate, MAX_DATE, shiftDate } from '@/lib/almanac-date';
 
 const GROUP_LABELS:Record<AssessmentStatus,string>={recommended:'Nên làm',avoid:'Nên tránh',mixed:'Cần cân nhắc',unknown:'Bình thường'};
 export default function AlmanacVerdict({date,activity,assessments,onActivityChange,alternatives,version}:{
-  version:string;alternatives:AlternativeDays;date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessment>;onActivityChange:(value:string)=>void;
+  version:string;alternatives:AlternativeDays|null;date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessment>;onActivityChange:(value:string)=>void;
 }){
   const overall=summarizeDay(assessments);
   const selected=activity==='all'?null:assessments[activity];
@@ -25,11 +25,11 @@ export default function AlmanacVerdict({date,activity,assessments,onActivityChan
     {selected&&activity!=='all'?<>
       {reasons.length>0&&<div className="day-verdict-why"><h3>Vì sao?</h3><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>}
       {selected.periods.length>1&&<div className="day-verdict-periods"><h3>Kết quả theo từng khoảng giờ Việt Nam</h3>{selected.periods.map(p=><p key={p.from} className={`is-${p.status}`}><b>{p.from}–{p.to}</b><span>{VERDICT_STATUS[p.status].symbol} {VERDICT_STATUS[p.status].label}</span></p>)}</div>}
-      <AlmanacAlternatives activity={activity} alternatives={alternatives}/>
-      <div className="day-verdict-actions"><a href="#danh-gia-cong-viec">Xem đầy đủ căn cứ ↓</a><Link prefetch={false} href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity}`}>Tìm ngày tốt cho việc này →</Link></div>
+      <AlmanacAlternatives date={date} version={version} activity={activity} alternatives={alternatives}/>
+      <div className="day-verdict-actions"><a href="#danh-gia-cong-viec">Xem giải thích chi tiết ↓</a><Link prefetch={false} href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity}`}>Tìm ngày tốt cho việc này →</Link></div>
       <AlmanacCalendarExport entries={[{date,activity}]}/>
     </>:<div className="day-verdict-groups">{(Object.keys(GROUP_LABELS) as AssessmentStatus[]).map(status=>overall.groups[status].length>0&&<div className={`day-verdict-group is-${status}`} key={status}><h3><span aria-hidden="true">{VERDICT_STATUS[status].symbol}</span>{GROUP_LABELS[status]}</h3><div>{overall.groups[status].map(id=><Link prefetch={false} key={id} href={almanacHref(date,id)} onClick={e=>{e.preventDefault();onActivityChange(id);}}>{ACTIVITY_RULES[id].label}<span aria-hidden="true"> ↗</span></Link>)}</div></div>)}</div>}
-    <p className="day-verdict-note">Theo lịch cổ truyền · Chưa xét tuổi riêng. Hoàng đạo/hắc đạo không thay thế đánh giá theo công việc.</p>
+    <p className="day-verdict-note">Thông tin dựa trên lịch cổ truyền, chưa xét tuổi của bạn. Ngày hoàng đạo không có nghĩa là phù hợp với mọi việc.</p>
     <AlmanacReport key={`${date}:${activity}`} date={date} activity={activity} version={version}/>
   </section>;
 }

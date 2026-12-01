@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {AUTH_CHANGED,AUTH_STORAGE_KEY} from '@/lib/customers/client';
+import {AUTH_CHANGED,AUTH_STORAGE_KEY,BEFORE_CUSTOMER_LOGIN} from '@/lib/customers/client';
 
 export default function CustomerNavigation({variant='navigation'}:{variant?:'navigation'|'home'}){
   const pathname=usePathname(),[signedIn,setSignedIn]=useState<boolean|null>(null);
@@ -29,5 +29,5 @@ export default function CustomerNavigation({variant='navigation'}:{variant?:'nav
   },[pathname]);
   if(signedIn===null)return <span aria-busy="true" className="text-[#8a7a62]">Tài khoản…</span>;
   if(variant==='home')return signedIn?<a href="/tai-khoan" className="btn">Vào tài khoản của tôi</a>:<><a className="btn" href="/dang-ky">Tạo tài khoản</a><a className="btn-outline" href="/dang-nhap">Đăng nhập</a></>;
-  return signedIn?<a href="/tai-khoan" className="hover:text-son">Tài khoản</a>:<a href="/dang-nhap" className="hover:text-son">Đăng nhập</a>;
+  return signedIn?<a href="/tai-khoan" className="hover:text-son">Tài khoản</a>:<a href={pathname==='/xem-ngay/nhac-lich-am'?'/dang-nhap?next=%2Fxem-ngay%2Fnhac-lich-am':'/dang-nhap'} onClick={event=>{if(pathname==='/xem-ngay/nhac-lich-am'&&!window.dispatchEvent(new Event(BEFORE_CUSTOMER_LOGIN,{cancelable:true})))event.preventDefault();}} className="hover:text-son">Đăng nhập</a>;
 }

@@ -14,7 +14,7 @@ export default function AlmanacDayRating({date,activity,assessments,onActivityCh
       <div className="day-rating-headline"><span aria-hidden="true">{rating.symbol}</span><h2 id="calendar-rating-title">{rating.label}</h2></div>
       <p className="day-rating-context">{rating.context}{status==='mixed'&&<b> · {activity==='all'?'Tùy công việc':'Cần cân nhắc'}</b>}</p>
       <p className="day-rating-description">{rating.description}</p>
-      <a className="day-rating-evidence" href="#ket-luan-ngay">{cautions?.length?'Có lưu ý dân gian · xem căn cứ':'Xem căn cứ đánh giá'}</a>
+      <a className="day-rating-evidence" href="#ket-luan-ngay">{cautions?.length?'Xem đánh giá và lưu ý trong ngày':'Vì sao có đánh giá này?'}</a>
     </div>
     <div className="day-activity-select"><label htmlFor="day-activity">Việc cần xem</label><select id="day-activity" value={activity} onChange={e=>onActivityChange(e.target.value)}>
       <option value="all">Tổng quan các công việc</option><AlmanacActivityOptions value={activity}/>

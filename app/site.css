@@ -443,3 +443,5 @@ body:has(.chart-dialog[open]) { overflow: hidden; }
   .skip-link { display: none; }
   .chart-dialog { display: none; }
 }
+
+.today-rating{margin-top:16px;padding:14px 16px;border:1px solid #d6b76c;border-radius:10px;background:#fff5dc;color:#795414}.today-rating.is-recommended{border-color:#93b89f;background:#eef7ef;color:#216044}.today-rating.is-avoid{border-color:#d8a7a0;background:#fff0ed;color:var(--son)}.today-rating strong{font-size:1.05rem}.today-rating p{font-size:.8125rem;margin:6px 0}.today-rating a{font-size:.8125rem;font-weight:600;text-decoration:underline}

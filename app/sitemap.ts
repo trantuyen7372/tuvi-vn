@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import {WORK_PAGES} from '@/lib/almanac-work-pages';
 import { STARS } from '@/lib/stars';
 import { BOOKS } from '@/lib/classics';
 import {SITE_ORIGIN} from '@/lib/seo';
@@ -14,6 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${BASE}/xem-ngay`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/xem-ngay/nhac-lich-am`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/doi-ngay-am-duong`, changeFrequency: 'monthly', priority: 0.7 },
+    ...WORK_PAGES.map(work=>({url:`${BASE}/xem-ngay/${work.slug}`,changeFrequency:'monthly' as const,priority:0.8})),
     ...Array.from({length:15}, (_,i) => shiftDate(today, i - 7)).filter(isAlmanacDate).map(date => ({
       url: `${BASE}/xem-ngay/${date}`, changeFrequency: 'monthly' as const, priority: 0.6,
     })),

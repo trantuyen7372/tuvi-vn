@@ -4,9 +4,9 @@ import {almanacHref} from './almanac-navigation';
 export interface CalendarEntry { date:string; activity:ActivityId; note?:string }
 export type ReminderDays=0|1|3|7;
 const compact=(date:string)=>date.replaceAll('-','');
-const escapeText=(value:string)=>value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
+export const escapeText=(value:string)=>value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
 // RFC 5545 §3.1: fold at 75 UTF-8 octets, retaining whole Unicode characters.
-function fold(line:string){
+export function fold(line:string){
   const encoder=new TextEncoder();let result='',length=0;
   for(const char of line){const size=encoder.encode(char).length;if(length+size>75){result+='\r\n ';length=1;}result+=char;length+=size;}
   return result;

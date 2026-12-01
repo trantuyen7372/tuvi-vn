@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { AlmanacDay } from '@/lib/almanac';
-import { ACTIVITY_RULES, ACTIVITY_GROUPS, SUPPORTED_ACTIVITIES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
+import { ACTIVITY_RULES, ACTIVITY_GROUPS, SUPPORTED_ACTIVITIES, ASSESSMENT_LABELS, type ActivityId, type ActivityAssessment } from '@/lib/almanac-activities';
 import { almanacHref, parseActivity } from '@/lib/almanac-navigation';
 import { SaveAlmanacDate } from './SavedAlmanacDates';
 import { formatVietnamDate, isAlmanacDate, shiftDate, MAX_DATE } from '@/lib/almanac-date';
@@ -17,12 +17,6 @@ import AlmanacDayRating from './AlmanacDayRating';
 import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
 import type {AlternativeDays} from '@/lib/almanac-planner';
 
-const STATUS_COPY: Record<AssessmentStatus, string> = {
-  recommended: 'Bảng nguồn ghi thuận cho công việc này, không có ý kiến trái ngược trong các điều kiện đang xét.',
-  avoid: 'Có điều kiêng trong bảng nên/kiêng. Xem căn cứ bên dưới trước khi cân nhắc.',
-  mixed: 'Các bảng đối chiếu hoặc các khoảng trước/sau giao tiết cho nhận định khác nhau. Cần đọc từng căn cứ.',
-  unknown: 'Nguồn chưa ghi riêng nên hay kiêng công việc này; trang hiển thị Bình thường để tham khảo.',
-};
 function Reasons({ assessment }: { assessment: ActivityAssessment }) {
   return <div className="day-assessment-reasons">{assessment.periods.map(period => <div key={period.from}>
     {assessment.periods.length > 1 && <p className="day-period-label">{period.from}–{period.to} · Tháng tiết khí {period.month}</p>}
@@ -31,7 +25,7 @@ function Reasons({ assessment }: { assessment: ActivityAssessment }) {
 }
 
 export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version }: {
-  date: string; today: string; isToday: boolean; days: CalendarDay[]; week:CalendarDay[]; alternatives: AlternativeDays; version:string;
+  date: string; today: string; isToday: boolean; days: CalendarDay[]; week:CalendarDay[]; alternatives: AlternativeDays|null; version:string;
   previousMonth: string | null; nextMonth: string | null;
   assessments: AlmanacDay['assessments']; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
 }) {
@@ -98,12 +92,12 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
       <div className="day-workspace-main">
         <AlmanacVerdict version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
-          <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Căn cứ đánh giá theo công việc</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
+          <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Nên làm gì trong ngày này?</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
           {boundary && <p className="day-boundary-note">{boundary}</p>}
           <p className="day-sr-only" role="status">{activity === 'all' ? `Đang xem tổng quan ${SUPPORTED_ACTIVITIES.length} công việc.` : `${ACTIVITY_RULES[activity].label}: ${ASSESSMENT_LABELS[assessments[activity].status]}`}</p>
           {selected && activity !== 'all' ? <div className={`day-focused-result is-${selected.status}`}>
             <div className="day-focused-heading"><h3>{ACTIVITY_RULES[activity].label}</h3><span className={`day-status is-${selected.status}`}>{ASSESSMENT_LABELS[selected.status]}</span></div>
-            <p>{STATUS_COPY[selected.status]}</p><h4>Căn cứ đối chiếu</h4><Reasons assessment={selected} />
+            <h4>Vì sao có kết quả này?</h4><Reasons assessment={selected} />
             <SaveAlmanacDate key={`${date}:${activity}`} date={date} activity={activity}/>
             <button className="day-text-button" type="button" onClick={()=>changeActivity('all')}>Xem lại tất cả công việc</button>
           </div> : <>
@@ -118,13 +112,13 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
               })}</div>
             </details>)}
           </>}
-          <p className="day-assessment-note">Tham khảo theo bảng lịch cổ truyền, chưa xét tuổi riêng. Với nhãn Bình thường, hãy mở căn cứ để xem nguồn chưa ghi riêng hay có nhận định cần cân nhắc.</p>
+          <p className="day-assessment-note">Kết quả dựa trên lịch cổ truyền và chưa xét tuổi của bạn. Với ngày bình thường, hãy mở phần giải thích để biết vì sao chưa có kết luận rõ ràng.</p>
         </section>
       </div>
       <aside className="day-workspace-tools" aria-label="Giờ và tiện ích xem ngày">
         {quickInfo}
-        <section className="day-card day-planner-entry"><div><h2>Tìm ngày cho một công việc</h2><p>Tra một khoảng thời gian, so sánh và lưu ngày kèm ghi chú.</p></div><Link className="btn-outline" href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity==='all'?'xuatHanh':activity}`}>Tìm & so sánh ngày →</Link></section>
-        <section className="day-reading-key"><h2>Đọc kết quả thế nào?</h2><p>Chọn một công việc để đối chiếu với lịch tháng. Mở từng kết quả để xem căn cứ.</p><ul><li><span className="day-key-mark is-recommended" />Thuận: bảng ghi nên làm.</li><li><span className="day-key-mark is-avoid" />Nên kiêng: có điều cần tránh.</li><li><span className="day-key-mark is-mixed" />Khác ý kiến: cần xem từng căn cứ.</li><li><span className="day-key-mark is-unknown" />Bình thường: nguồn chưa ghi riêng nên/kiêng.</li></ul><a href="#nguon-lich">Xem phương pháp và nguồn</a></section>
+        <section className="day-card day-planner-entry"><div><h2>Tìm ngày cho một công việc</h2><p>Tra một khoảng thời gian, so sánh và lưu ngày kèm ghi chú.</p></div><Link className="btn-outline" href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity==='all'?'xuatHanh':activity}`}>Tìm & so sánh ngày →</Link><Link href="/xem-ngay/nhac-lich-am">Nhắc ngày giỗ, rằm & mùng 1 →</Link></section>
+        <section className="day-reading-key"><h2>Đọc kết quả thế nào?</h2><p>Chọn việc bạn định làm để xem mức độ phù hợp trong ngày và trên lịch tháng.</p><ul><li><span className="day-key-mark is-recommended" />Nên làm: phù hợp theo lịch cổ truyền.</li><li><span className="day-key-mark is-avoid" />Nên tránh: nên cân nhắc chọn ngày khác.</li><li><span className="day-key-mark is-mixed" />Cần cân nhắc: có điểm chưa thống nhất hoặc khác nhau theo giờ.</li><li><span className="day-key-mark is-unknown" />Bình thường: chưa có thông tin rõ ràng cho việc này.</li></ul><a href="#nguon-lich">Xem phương pháp và nguồn</a></section>
       </aside>
     </div>
   </>;

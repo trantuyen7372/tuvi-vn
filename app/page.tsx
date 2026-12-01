@@ -8,6 +8,7 @@ import {publicMetadata,SITE_NAME,SITE_ORIGIN} from '@/lib/seo';
 import GuideCards from '@/components/GuideCards';
 import CelestialMark from '@/components/CelestialMark';
 import TodayAlmanacWidget from '@/components/TodayAlmanacWidget';
+import {isAlmanacDate} from '@/lib/almanac-date';
 import {GUIDES} from '@/lib/guides';
 export const dynamic='force-dynamic';
 export const metadata=publicMetadata(
@@ -16,7 +17,9 @@ export const metadata=publicMetadata(
   'Ứng dụng lập lá số Tử Vi Đẩu Số online miễn phí, lấy lá số chuẩn xác 12 cung, sao, đại hạn, lưu niên và xem giải đoán vận hạn trọn đời chi tiết.'
 );
 
-export default function Home(){
+export default async function Home({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+  const {ngaySinh}=await searchParams;
+  const initialDate=typeof ngaySinh==='string'&&isAlmanacDate(ngaySinh)?ngaySinh:undefined;
   const paid=process.env.PAYMENTS_ENABLED==='1';
   const products=availableProducts();
   const questions=[
@@ -104,7 +107,7 @@ export default function Home(){
           </div>
         </div>
       </div>
-      <div id="lap-la-so" className="hero-form-wrap"><BirthForm/><p className="hero-form-note">Lá số được lập theo ngày giờ sinh và năm xem bạn chọn.</p></div>
+      <div id="lap-la-so" className="hero-form-wrap"><BirthForm key={initialDate||'new'} initialDate={initialDate}/><p className="hero-form-note">Lá số được lập theo ngày giờ sinh và năm xem bạn chọn.</p></div>
     </section>
 
     <div className="home-highlights site-container">

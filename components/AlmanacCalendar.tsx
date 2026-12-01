@@ -57,6 +57,6 @@ export default function AlmanacCalendar({ days, selectedDate, today, previousMon
     </div>
     <label className="month-display-option"><input type="checkbox" checked={showCanChi} onChange={e=>setShowCanChi(e.target.checked)}/> Hiện Can Chi ngày</label>
     <div className="month-legend month-verdict-legend">{(['recommended','avoid','mixed'] as const).map(status=><span key={status}><i className={`is-${status}`}/>{status==='mixed'?'Bình thường (BT)':CALENDAR_RATING[status].label}</span>)}</div>
-    <p className="month-note" role="status">{filter === 'all' ? 'BT: bình thường; nguồn chưa ghi riêng hoặc có nhận định cần cân nhắc. Chọn công việc để xem căn cứ.' : `${matches.length} ngày được ghi tốt cho việc này. BT là bình thường; xem căn cứ nếu nguồn chưa ghi riêng hoặc có ý kiến khác nhau.`}</p>
+    <p className="month-note" role="status">{filter === 'all' ? 'BT là bình thường: thông tin chưa rõ hoặc có điểm cần cân nhắc. Chọn việc bạn định làm để xem chi tiết.' : `Có ${matches.length} ngày tốt cho việc này. Với ngày bình thường (BT), hãy mở phần giải thích để biết thêm.`}</p>
   </section>;
 }

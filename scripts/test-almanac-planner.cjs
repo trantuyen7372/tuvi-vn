@@ -27,14 +27,15 @@ async function main(){
   assert.equal(parseRangeDate(' 29/2/2024 '),'2024-02-29');assert.equal(parseRangeDate('29/2/2026'),null);assert.equal(parseRangeDate('2026-12-01'),'2026-12-01');
   pass('Chọn nhanh đúng 7/30/90 ngày, tháng sau, năm nhuận và giới hạn năm; nhận định dạng Việt Nam');
   const{alternativeDays}=require('../lib/almanac-planner.ts'),{shiftDate}=require('../lib/almanac-date.ts');
-  const alternatives=alternativeDays('2026-12-31');
   const future=Array.from({length:90},(_,i)=>getAlmanacDay(shiftDate('2026-12-31',i+1)));
-  for(const activity of Object.keys(alternatives.byActivity)){
+  for(const activity of Object.keys(require('../lib/almanac-activities.ts').ACTIVITY_RULES)){
+    const alternatives=alternativeDays('2026-12-31',activity);
     const expected=future.filter(day=>day.assessments[activity].status==='recommended').slice(0,3).map(day=>day.solarDate);
-    assert.deepEqual(alternatives.byActivity[activity].map(day=>day.date),expected);
+    assert.deepEqual(alternatives.days.map(day=>day.date),expected);
+    assert.equal(alternatives.activity,activity);assert.ok(!Object.hasOwn(alternatives,'byActivity'));
   }
-  assert.ok(alternatives.byActivity.xuatHanh.length>0);assert.ok(alternatives.byActivity.xuatHanh[0].date.startsWith('2027-'));
-  assert.equal(alternativeDays('2100-12-31').searched,0);assert.equal(alternativeDays('2100-12-29').searched,2);
+  assert.ok(alternativeDays('2026-12-31','xuatHanh').days[0].date.startsWith('2027-'));
+  assert.equal(alternativeDays('2100-12-31','xuatHanh').searched,0);assert.equal(alternativeDays('2100-12-29','xuatHanh').searched,2);
   pass('Ngày thay thế là 3 ngày thuận gần nhất của từng việc trong 90 ngày, qua tháng/năm và không vượt 2100');
   const{buildCalendar}=require('../lib/almanac-ical.ts');
   const entry={date:'2024-03-01',activity:'xuatHanh',note:'Riêng tư, gia đình; đường \\ đi\nBEGIN:VEVENT\nATTENDEE:fake@example.invalid\n'+'Tiếng Việt có dấu 🗓️ '.repeat(10)};
