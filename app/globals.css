@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --giay: #fbf6ec; --muc: #2b2118; --son: #9b1c1c; --vien: #d9c7a3; }
-body { background: var(--giay); color: var(--muc); font-family: "Be Vietnam Pro", system-ui, sans-serif; }
-.font-serif { font-family: "Noto Serif", Georgia, serif; }
+:root { --giay: #fbf6ec; --muc: #2b2118; --son: #9b1c1c; --vien: #d9c7a3; --font-body: "Be Vietnam Pro", system-ui, sans-serif; --font-heading: "Noto Serif", Georgia, serif; }
+body { background: var(--giay); color: var(--muc); font-family: var(--font-body); }
+.font-serif { font-family: var(--font-heading); }
 .input { @apply w-full rounded-md border border-[#d9c7a3] bg-white px-3 py-2 text-base outline-none focus:border-son focus:ring-1 focus:ring-son; }
 .btn { @apply inline-flex items-center justify-center rounded-md bg-son px-5 py-2.5 font-semibold text-white hover:bg-son-light disabled:opacity-60; }
 .btn-outline { @apply inline-flex items-center justify-center rounded-md border border-son px-4 py-2 font-semibold text-son hover:bg-son hover:text-white; }

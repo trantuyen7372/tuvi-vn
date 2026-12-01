@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { dateFromVietnamFields } from '@/lib/almanac-date';
-import { almanacHref, type ActivityFilter } from '@/lib/almanac-navigation';
+import { almanacHref, DEFAULT_ACTIVITY, type ActivityFilter } from '@/lib/almanac-navigation';
 
-export default function AlmanacDatePicker({ date, activity = 'all' }: { date: string; activity?: ActivityFilter }) {
+export default function AlmanacDatePicker({ date, activity = DEFAULT_ACTIVITY }: { date: string; activity?: ActivityFilter }) {
   const [year, month, day] = date.split('-');
   const [fields, setFields] = useState({ day, month, year }), [error, setError] = useState('');
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function AlmanacDatePicker({ date, activity = 'all' }: { date: st
     setError(''); router.push(almanacHref(value,activity));
   }}>
     <fieldset aria-describedby={error ? 'date-error' : undefined}>
-      {activity !== 'all' && <input type="hidden" name="viec" value={activity} />}
+      <input type="hidden" name="viec" value={activity} />
       <legend>Ngày cần xem <span>(dương lịch)</span></legend>
       <div className="day-picker-row"><div className="day-picker-parts">
         <div><label htmlFor="almanac-day">Ngày</label><select id="almanac-day" name="ngay" value={fields.day} onChange={e => update('day', e.target.value)}>

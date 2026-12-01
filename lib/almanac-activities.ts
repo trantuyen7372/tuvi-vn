@@ -62,7 +62,7 @@ export function folkloreCautions(taboos:string[]):string[] {
 export type AssessmentStatus = 'recommended' | 'avoid' | 'mixed' | 'unknown';
 export const ASSESSMENT_LABELS: Record<AssessmentStatus, string> = {
   recommended: 'Thuận theo bảng tra', avoid: 'Nên kiêng theo bảng tra',
-  mixed: 'Có ý kiến khác nhau', unknown: 'Chưa đủ dữ liệu',
+  mixed: 'Có ý kiến khác nhau', unknown: 'Bình thường',
 };
 
 export interface ActivityPeriod {

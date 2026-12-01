@@ -3,7 +3,6 @@ import Link from 'next/link';
 import AlmanacReport from './AlmanacReport';
 import AlmanacAlternatives from './AlmanacAlternatives';
 import AlmanacCalendarExport from './AlmanacCalendarExport';
-import AlmanacActivityOptions from './AlmanacActivityOptions';
 import AlmanacCautions from './AlmanacCautions';
 import type {AlternativeDays} from '@/lib/almanac-planner';
 import { ACTIVITY_RULES, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
@@ -11,7 +10,7 @@ import { activityVerdict, summarizeDay, VERDICT_STATUS } from '@/lib/almanac-ver
 import { almanacHref, type ActivityFilter } from '@/lib/almanac-navigation';
 import { formatVietnamDate, MAX_DATE, shiftDate } from '@/lib/almanac-date';
 
-const GROUP_LABELS:Record<AssessmentStatus,string>={recommended:'Nên làm',avoid:'Nên tránh',mixed:'Cần cân nhắc',unknown:'Chưa rõ'};
+const GROUP_LABELS:Record<AssessmentStatus,string>={recommended:'Nên làm',avoid:'Nên tránh',mixed:'Cần cân nhắc',unknown:'Bình thường'};
 export default function AlmanacVerdict({date,activity,assessments,onActivityChange,alternatives,version}:{
   version:string;alternatives:AlternativeDays;date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessment>;onActivityChange:(value:string)=>void;
 }){
@@ -22,9 +21,6 @@ export default function AlmanacVerdict({date,activity,assessments,onActivityChan
   return <section id="ket-luan-ngay" className={`day-verdict is-${verdict.status}`} aria-labelledby="day-verdict-title">
     <p className="day-verdict-eyebrow">KẾT LUẬN NHANH · {formatVietnamDate(date)}</p>
     <div className="day-verdict-answer" aria-live="polite" aria-atomic="true"><span className="day-verdict-symbol" aria-hidden="true">{verdict.symbol}</span><div><h2 id="day-verdict-title">{verdict.title}</h2><p>{verdict.description}</p></div></div>
-    <div className="day-activity-select"><label htmlFor="day-activity">Việc cần xem</label><select id="day-activity" value={activity} onChange={e=>onActivityChange(e.target.value)}>
-      <option value="all">Tổng quan các công việc</option><AlmanacActivityOptions value={activity}/>
-    </select></div>
     <AlmanacCautions cautions={(selected||assessments.xuatHanh).cautions}/>
     {selected&&activity!=='all'?<>
       {reasons.length>0&&<div className="day-verdict-why"><h3>Vì sao?</h3><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>}

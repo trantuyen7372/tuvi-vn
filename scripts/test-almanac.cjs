@@ -12,7 +12,7 @@ const checks = [];
 function test(name, fn) { fn(); checks.push(name); console.log('PASS ' + name); }
 
 test('Kết luận nhanh phân biệt việc tốt, kiêng, trái chiều và thiếu dữ liệu, không cộng điểm',()=>{
-  const {summarizeDay,activityVerdict}=require('../lib/almanac-verdict.ts');
+  const {summarizeDay,activityVerdict,calendarRating}=require('../lib/almanac-verdict.ts');
   const ids=SUPPORTED_ACTIVITIES;
   const fixture=status=>Object.fromEntries(ids.map(id=>[id,{status,periods:[]}]));
   for(const status of ['recommended','avoid','mixed','unknown']){
@@ -22,8 +22,16 @@ test('Kết luận nhanh phân biệt việc tốt, kiêng, trái chiều và th
   const result=summarizeDay(input);assert.equal(result.status,'mixed');assert.deepEqual(result.groups.recommended,['xuatHanh']);assert.deepEqual(result.groups.avoid,['cuoiHoi']);assert.equal(result.groups.unknown.length,ids.length-2);
   assert.match(activityVerdict('xuatHanh','recommended').title,/Ngày tốt cho xuất hành/);
   assert.match(activityVerdict('cuoiHoi','avoid').title,/Ngày nên kiêng cưới gả/);
-  assert.match(activityVerdict('khaiTruong','unknown').title,/Chưa rõ tốt xấu/);
+  assert.match(activityVerdict('khaiTruong','unknown').title,/Ngày bình thường/);
   assert.match(activityVerdict('xuatHanh','mixed').description,/thay đổi trong ngày/);
+  assert.equal(calendarRating('recommended','xuatHanh').label,'Ngày tốt');
+  assert.equal(calendarRating('avoid','cuoiHoi').label,'Ngày xấu');
+  assert.equal(calendarRating('mixed','all').label,'Ngày bình thường');
+  assert.match(calendarRating('mixed','all').description,/tùy công việc/);
+  assert.match(calendarRating('mixed','xuatHanh').description,/căn cứ thuận và kiêng/);
+  assert.equal(calendarRating('unknown','all').label,'Ngày bình thường');
+  assert.equal(calendarRating('unknown','all').short,'BT');
+  assert.equal(calendarRating('recommended','xuatHanh').context,'Cho việc: Xuất hành');
 });
 
 test('Ngày giờ hiển thị theo Việt Nam, giữ nguyên ngày ISO để tính toán', () => {
@@ -33,6 +41,18 @@ test('Ngày giờ hiển thị theo Việt Nam, giữ nguyên ngày ISO để t�
   assert.equal(dateFromVietnamFields('29','02','2024'),'2024-02-29');
   for(const values of [['31','02','2026'],['29','02','2026'],['1','1','1899'],['1','13','2026'],['1x','2','2026']]) {
     assert.equal(dateFromVietnamFields(...values),null);
+  }
+});
+
+test('Mặc định Xuất hành; lựa chọn Tổng quan vẫn được giữ khi chia sẻ và chuyển ngày/tháng',()=>{
+  const {parseActivity,almanacHref,DEFAULT_ACTIVITY}=require('../lib/almanac-navigation.ts');
+  assert.equal(DEFAULT_ACTIVITY,'xuatHanh');
+  for(const input of [undefined,null,''])assert.equal(parseActivity(input),'xuatHanh');
+  assert.equal(parseActivity('all'),'all');assert.equal(parseActivity('cuoiHoi'),'cuoiHoi');
+  assert.equal(almanacHref(null),'/xem-ngay?viec=xuatHanh');
+  for(const id of ['all','xuatHanh','cuoiHoi']){
+    const url=new URL(almanacHref('2026-12-01',id,'lich-thang'),'https://example.invalid');
+    assert.equal(parseActivity(url.searchParams.get('viec')),id);assert.equal(url.hash,'#lich-thang');
   }
 });
 
