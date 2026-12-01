@@ -11,7 +11,7 @@ import StructuredData from './StructuredData';
 import WorkPageLinks from './WorkPageLinks';
 import ActivityComparison,{CompareWorkDate} from './ActivityComparison';
 import {SaveAlmanacDate} from './SavedAlmanacDates';
-import AlmanacCautions from './AlmanacCautions';
+import AlmanacExplanation from './AlmanacExplanation';
 import AlmanacCalendarExport from './AlmanacCalendarExport';
 import './almanac-work.css';
 export function workPageMetadata(slug:string){const work=WORK_PAGES.find(w=>w.slug===slug)!;return publicMetadata(`/xem-ngay/${slug}`,work.title,work.description);}
@@ -41,7 +41,7 @@ export default async function AlmanacWorkPage({slug,searchParams}:{slug:string;s
         {!visible.length&&<div className="day-card work-empty"><h3>Chưa tìm thấy ngày phù hợp với bộ lọc</h3><p>Bạn có thể đổi tháng hoặc xem tất cả ngày để tìm phương án phù hợp hơn.</p><Link className="btn-outline" href={monthHref(from,'all')}>Xem tất cả ngày trong tháng</Link></div>}
         <div className="work-day-list">{visible.map(day=>{const assessment=day.assessments[work.activity],rating=calendarRating(assessment.status,work.activity);return <article key={day.solarDate} className="day-card work-day" data-date={day.solarDate}>
           <div className="work-day-heading"><div><h3><Link prefetch={false} href={almanacHref(day.solarDate,work.activity)}>{formatVietnamDate(day.solarDate)}</Link></h3><p>{day.dayOfWeek} · {day.canChiDay}</p></div><strong className={`work-verdict is-${assessment.status}`}>{rating.symbol} {rating.label}</strong></div><p>{day.lunarFullText}</p>
-          <CompareWorkDate date={day.solarDate}/><details className="work-reasons"><summary>Xem giải thích</summary>{assessment.periods.map(period=><div key={period.from}>{assessment.periods.length>1&&<b>{period.from}–{period.to} · Tháng {period.month}</b>}<ul>{period.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>)}<AlmanacCautions cautions={assessment.cautions}/></details>
+          <AlmanacExplanation compact activity={work.activity} assessment={assessment} canChiDay={day.canChiDay}/><CompareWorkDate date={day.solarDate}/>
           <p className="work-hours"><b>Giờ hoàng đạo (tham khảo):</b> {day.gioHoangDao.map(h=>`${h.branch} ${h.branch==='Tý'?'00–01h, 23–24h':h.timeRange}`).join(' · ')}</p><div className="work-day-actions"><Link prefetch={false} href={almanacHref(day.solarDate,work.activity)}>Xem chi tiết ngày ↗</Link></div><SaveAlmanacDate date={day.solarDate} activity={work.activity}/>
         </article>;})}</div>
       </ActivityComparison>

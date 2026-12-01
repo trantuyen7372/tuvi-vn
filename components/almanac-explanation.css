@@ -1,0 +1,22 @@
+.day-reasoning{margin:18px 0;color:var(--muc);font-size:.9375rem;line-height:1.8}
+.day-reasoning h3{margin:0 0 8px;font-weight:700;font-size:1.05rem}
+.day-reasoning-summary{margin:0 0 12px}
+.day-reasoning .day-verdict-periods{margin:12px 0}
+.day-reasoning .day-verdict-periods h4{font-weight:600;font-size:.875rem}
+.day-reasoning>details{border-top:1px solid var(--line)}
+.day-reasoning>details>summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:600;color:var(--son);overflow-wrap:anywhere}
+.day-reasoning-content{padding:0 0 12px}
+.day-reasoning-content p{margin:8px 0}
+.day-reasoning-period{margin:12px 0;padding:12px 14px;background:var(--giay);border:1px solid var(--line);border-radius:8px}
+.day-reasoning-period h4{font-weight:600;font-size:.875rem;margin:0;overflow-wrap:anywhere}
+.day-reasoning-period ul{list-style:disc;padding-left:20px;margin:8px 0 0}
+.day-reasoning-status{font-size:.8125rem;font-weight:700;color:var(--son)}
+.day-reasoning-factors{display:grid;gap:12px;margin:14px 0}
+.day-reasoning-factors>div{padding-left:12px;border-left:2px solid var(--line)}
+.day-reasoning-factors dt{font-weight:600}
+.day-reasoning-factors dd{margin:4px 0 0}
+.day-reasoning .day-reasoning-source,.day-reasoning-limit{font-size:.8125rem;color:var(--quiet);line-height:1.8}
+.day-reasoning-source a{color:var(--son);text-decoration:underline;text-underline-offset:3px}
+.day-reasoning-boundary{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--giay)}
+.day-reasoning.is-compact{font-size:.875rem;margin:12px 0}
+.day-reasoning summary:focus-visible,.day-reasoning a:focus-visible{outline:3px solid var(--son);outline-offset:3px}

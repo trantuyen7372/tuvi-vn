@@ -70,12 +70,16 @@ export interface ActivityPeriod {
 }
 export interface ActivityAssessment {
   status: AssessmentStatus;
-  periods: { from: string; to: string; month: string; status: AssessmentStatus; reasons: string[] }[];
+  periods: {
+    from: string; to: string; month: string; status: AssessmentStatus; reasons: string[];
+    evidence: { favorable: string[]; unfavorable: string[]; avoidStarting: boolean; onlyListed: boolean };
+  }[];
   cautions?: string[];
 }
 
 function assessPeriod(period: ActivityPeriod, activity: ActivityId) {
   if(activity === 'cauTai')return {from:period.from,to:period.to,month:period.month,status:'unknown' as const,
+    evidence:{favorable:[],unfavorable:[],avoidStarting:false,onlyListed:false},
     reasons:['Hiện chưa có thông tin riêng cho việc cầu tài. Các việc như thu nạp tài hay khai trương được đánh giá riêng, nên bạn hãy chọn đúng việc mình định làm.']};
   const codes: string[] = ACTIVITY_RULES[activity].codes;
   const positives = period.yi.filter(c => codes.includes(c));
@@ -91,7 +95,8 @@ function assessPeriod(period: ActivityPeriod, activity: ActivityId) {
   const negative = negatives.length > 0 || allForbidden || otherForbidden;
   const status: AssessmentStatus = positives.length ? (negative ? 'mixed' : 'recommended') : negative ? 'avoid' : 'unknown';
   if (status === 'unknown') reasons.push('Lịch tham khảo chưa nêu rõ việc này nên làm hay nên tránh trong ngày.');
-  return { from: period.from, to: period.to, month: period.month, status, reasons };
+  return { from: period.from, to: period.to, month: period.month, status, reasons,
+    evidence:{favorable:positives.map(activityLabel),unfavorable:negatives.map(activityLabel),avoidStarting:allForbidden,onlyListed:otherForbidden} };
 }
 
 export function assessActivities(periods: ActivityPeriod[], taboos: string[]): Record<ActivityId, ActivityAssessment> {

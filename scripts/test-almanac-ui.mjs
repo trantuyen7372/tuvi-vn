@@ -82,6 +82,19 @@ try{
     await page.goto(`${base}/xem-ngay/${date}?viec=${activity}`);
     await expect(page.locator('#day-verdict-title')).toHaveText(title);
     await expect(page.locator('#ket-luan-ngay')).toHaveClass(new RegExp('is-'+status));
+    const reasoning=page.locator('#ket-luan-ngay .day-reasoning');
+    await expect(reasoning.locator('.day-reasoning-summary')).toBeVisible();
+    await expect(reasoning.locator('.day-reasoning-summary')).toContainText({recommended:'không có mục kiêng trái ngược',avoid:'nhóm nên tránh',unknown:'chưa có đủ căn cứ',mixed:'trước và sau'}[status]);
+    await reasoning.locator('.day-reasoning-evidence>summary').click();
+    await expect(reasoning.locator('.day-reasoning-source').first()).toContainText('lunar-typescript 1.8.6');
+    await expect(reasoning.locator('.day-reasoning-content').first()).toContainText('Can Chi ngày');
+    await expect(reasoning.locator('.day-reasoning-period')).toHaveCount(status==='mixed'?2:1);
+    await reasoning.locator('.day-reasoning-context>summary').click();
+    await expect(reasoning.locator('.day-reasoning-factors')).toContainText('Trực');
+    await expect(reasoning.locator('.day-reasoning-factors')).toContainText('Nhị thập bát tú');
+    await expect(reasoning.locator('.day-reasoning-context')).toContainText('các sao không được cộng trừ thành điểm');
+    if(status==='mixed')await expect(reasoning.locator('.day-reasoning-boundary')).toContainText('09:52:31');
+    expect(await reasoning.innerText()).not.toMatch(/[\p{Script=Han}]/u);
     const visibleLabels={recommended:['Ngày tốt','Tốt'],avoid:['Ngày xấu','Xấu'],mixed:['Ngày bình thường','BT'],unknown:['Ngày bình thường','BT']};
     await expect(page.locator('#calendar-rating-title')).toHaveText(visibleLabels[status][0]);
     await expect(page.locator('.day-rating-context')).toContainText('Cho việc:');
@@ -102,6 +115,7 @@ try{
   await expect(page.locator('.day-verdict-periods')).toContainText('09:52:31');
   await expect(page.locator('.day-verdict-periods')).toContainText('Nên làm');
   await expect(page.locator('.day-verdict-periods')).toContainText('Nên tránh');
+  pass('Giải thích hiện ngay dưới kết luận cho đủ 4 trạng thái; căn cứ, nguồn, sao và ngày giao tiết khớp từng công việc');
   await page.goto(base+'/xem-ngay/2026-12-03?viec=all');
   expect(await page.locator('.day-verdict-group a').count()).toBe(24);
   expect(await page.locator('#day-activity optgroup').count()).toBe(5);
@@ -251,6 +265,9 @@ try{
   pass('Trình duyệt múi giờ Mỹ vẫn nhận đúng hôm nay Việt Nam ở trang lịch và trang chủ');
   const nojs=await browser.newContext({javaScriptEnabled:false,locale:'en-US'});
   const plain=await nojs.newPage();await plain.goto(base+'/xem-ngay/2026-12-03');
+  await expect(plain.locator('.day-reasoning-summary')).toContainText('nhóm nên làm');
+  await plain.locator('.day-reasoning-evidence>summary').click();
+  await expect(plain.locator('.day-reasoning-period')).toContainText('Xuất hành');
   await expect(plain.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');
   await expect(plain.locator('#calendar-rating-title')).toHaveText('Ngày tốt');
   await plain.goto(base+'/xem-ngay/2026-11-30?viec=cuoiHoi');

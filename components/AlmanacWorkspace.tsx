@@ -16,6 +16,7 @@ import AlmanacWeek from './AlmanacWeek';
 import AlmanacDayRating from './AlmanacDayRating';
 import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
 import type {AlternativeDays} from '@/lib/almanac-planner';
+import type {AlmanacExplanationContext} from '@/lib/almanac-explanation';
 
 function Reasons({ assessment }: { assessment: ActivityAssessment }) {
   return <div className="day-assessment-reasons">{assessment.periods.map(period => <div key={period.from}>
@@ -24,10 +25,11 @@ function Reasons({ assessment }: { assessment: ActivityAssessment }) {
   </div>)}</div>;
 }
 
-export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version }: {
+export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version, explanation }: {
   date: string; today: string; isToday: boolean; days: CalendarDay[]; week:CalendarDay[]; alternatives: AlternativeDays|null; version:string;
   previousMonth: string | null; nextMonth: string | null;
   assessments: AlmanacDay['assessments']; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
+  explanation:AlmanacExplanationContext;
 }) {
   const searchParams = useSearchParams();
   const activity = parseActivity(searchParams.get('viec'));
@@ -90,7 +92,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
     </div>
     <div className="day-workspace">
       <div className="day-workspace-main">
-        <AlmanacVerdict version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
+        <AlmanacVerdict explanation={explanation} version={version} alternatives={alternatives} date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity}/>
         <section className="day-card day-assessment-panel" id="danh-gia-cong-viec" aria-labelledby="assessment-title">
           <div className="day-panel-heading"><div><p className="day-eyebrow">KẾT QUẢ TRA CỨU</p><h2 id="assessment-title">Nên làm gì trong ngày này?</h2></div><a href="#cach-loc-ngay" className="day-help-link">Cách đánh giá</a></div>
           {boundary && <p className="day-boundary-note">{boundary}</p>}

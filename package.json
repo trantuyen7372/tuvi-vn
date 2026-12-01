@@ -8,6 +8,7 @@
     "start": "next start -p 3100",
     "typecheck": "tsc --noEmit",
     "test:almanac": "node scripts/test-almanac.cjs",
+    "test:almanac:explanation": "node scripts/test-almanac-explanation.cjs",
     "test:almanac:ui": "node scripts/test-almanac-ui.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "test:security": "node scripts/test-security.cjs && node scripts/test-backup-crypto.mjs",

@@ -4,6 +4,8 @@ import AlmanacReport from './AlmanacReport';
 import AlmanacAlternatives from './AlmanacAlternatives';
 import AlmanacCalendarExport from './AlmanacCalendarExport';
 import AlmanacCautions from './AlmanacCautions';
+import AlmanacExplanation from './AlmanacExplanation';
+import type {AlmanacExplanationContext} from '@/lib/almanac-explanation';
 import type {AlternativeDays} from '@/lib/almanac-planner';
 import { ACTIVITY_RULES, type ActivityId, type ActivityAssessment, type AssessmentStatus } from '@/lib/almanac-activities';
 import { activityVerdict, summarizeDay, VERDICT_STATUS } from '@/lib/almanac-verdict';
@@ -11,20 +13,19 @@ import { almanacHref, type ActivityFilter } from '@/lib/almanac-navigation';
 import { formatVietnamDate, MAX_DATE, shiftDate } from '@/lib/almanac-date';
 
 const GROUP_LABELS:Record<AssessmentStatus,string>={recommended:'Nên làm',avoid:'Nên tránh',mixed:'Cần cân nhắc',unknown:'Bình thường'};
-export default function AlmanacVerdict({date,activity,assessments,onActivityChange,alternatives,version}:{
+export default function AlmanacVerdict({date,activity,assessments,onActivityChange,alternatives,version,explanation}:{
   version:string;alternatives:AlternativeDays|null;date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessment>;onActivityChange:(value:string)=>void;
+  explanation:AlmanacExplanationContext;
 }){
   const overall=summarizeDay(assessments);
   const selected=activity==='all'?null:assessments[activity];
   const verdict=activity==='all'?{...overall,symbol:VERDICT_STATUS[overall.status].symbol}:activityVerdict(activity,assessments[activity].status);
-  const reasons=selected?.periods.length===1?[...new Set(selected.periods[0].reasons)].slice(0,2):[];
   return <section id="ket-luan-ngay" className={`day-verdict is-${verdict.status}`} aria-labelledby="day-verdict-title">
     <p className="day-verdict-eyebrow">KẾT LUẬN NHANH · {formatVietnamDate(date)}</p>
     <div className="day-verdict-answer" aria-live="polite" aria-atomic="true"><span className="day-verdict-symbol" aria-hidden="true">{verdict.symbol}</span><div><h2 id="day-verdict-title">{verdict.title}</h2><p>{verdict.description}</p></div></div>
     <AlmanacCautions cautions={(selected||assessments.xuatHanh).cautions}/>
     {selected&&activity!=='all'?<>
-      {reasons.length>0&&<div className="day-verdict-why"><h3>Vì sao?</h3><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></div>}
-      {selected.periods.length>1&&<div className="day-verdict-periods"><h3>Kết quả theo từng khoảng giờ Việt Nam</h3>{selected.periods.map(p=><p key={p.from} className={`is-${p.status}`}><b>{p.from}–{p.to}</b><span>{VERDICT_STATUS[p.status].symbol} {VERDICT_STATUS[p.status].label}</span></p>)}</div>}
+      <AlmanacExplanation key={activity} activity={activity} assessment={selected} canChiDay={explanation.canChiDay} context={explanation}/>
       <AlmanacAlternatives date={date} version={version} activity={activity} alternatives={alternatives}/>
       <div className="day-verdict-actions"><a href="#danh-gia-cong-viec">Xem giải thích chi tiết ↓</a><Link prefetch={false} href={`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity}`}>Tìm ngày tốt cho việc này →</Link></div>
       <AlmanacCalendarExport entries={[{date,activity}]}/>
