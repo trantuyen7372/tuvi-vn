@@ -23,7 +23,13 @@ function source() {
   return 'other';
 }
 async function send(event:ClientEvent) {
-  try{await fetch('/api/events',{method:'POST',credentials:'same-origin',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,source:source()}),signal:AbortSignal.timeout(3000)});}catch{}
+  const payload=JSON.stringify({event,source:source()});
+  if(event!=='visit'&&typeof navigator!=='undefined'&&typeof navigator.sendBeacon==='function'){
+    try{
+      if(navigator.sendBeacon('/api/events',new Blob([payload],{type:'application/json'})))return;
+    }catch{}
+  }
+  try{await fetch('/api/events',{method:'POST',credentials:'same-origin',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:payload});}catch{}
 }
 export async function startMeasurement() {
   if(optedOut())return;

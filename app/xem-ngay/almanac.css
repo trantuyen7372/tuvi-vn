@@ -29,7 +29,7 @@
 .day-picker-parts { display:grid; grid-template-columns:1fr 1fr 1.3fr; flex:1; min-width:0; gap:8px; }
 .day-picker-parts>div { min-width:0; }
 .day-picker label { display:block; font-size:.8125rem; color:var(--day-muted); }
-.day-picker select, .day-activity-select select { display:block; width:100%; min-width:0; min-height:44px; border:1px solid var(--day-line); border-radius:7px; background:#fff; padding:8px; color:var(--day-ink); font:inherit; font-size:.9375rem; margin-top:5px; font-variant-numeric:tabular-nums; }
+.day-picker select, .day-activity-select select { display:inline-block; width:100%; min-width:0; min-height:44px; border:1px solid var(--day-line); border-radius:7px; background-color:#fff; padding:8px; color:var(--day-ink); font:inherit; font-size:.9375rem; margin-top:5px; font-variant-numeric:tabular-nums; }
 .day-picker button { min-height:44px; white-space:nowrap; border:0; border-radius:7px; background:var(--day-red); color:#fff; padding:9px 18px; font-size:.875rem; font-weight:600; }
 .day-picker button:hover { background:#7f2523; }
 .day-picker>p { margin:9px 0 0; font-size:.875rem; color:#942f29; }
@@ -236,7 +236,8 @@
 .planner-search-fields { display:grid; grid-template-columns:1fr 1fr 1.35fr auto; align-items:end; gap:16px; }
 .planner-search label,.planner-filter { display:block; min-width:0; font-size:.875rem; font-weight:600; }
 .planner-search label span { font-weight:400; font-size:.75rem; color:var(--day-muted); }
-.planner-search input,.planner-search select,.planner-filter select { display:block; width:100%; min-width:0; min-height:46px; margin-top:7px; border:1px solid var(--day-line); border-radius:7px; padding:9px 12px; background:#fff; font:inherit; font-weight:400; }
+.planner-search input { display:block; }
+.planner-search input,.planner-search select,.planner-filter select { width:100%; min-width:0; min-height:46px; margin-top:7px; border:1px solid var(--day-line); border-radius:7px; padding:9px 12px; background-color:#fff; font:inherit; font-weight:400; }
 .planner-search-fields button { min-height:46px; white-space:nowrap; }
 .planner-search>p,.planner-hint { color:var(--day-muted); font-size:.8125rem; margin:14px 0 0; }
 .planner-search .planner-error { color:#9b2926; font-size:.9375rem; padding:12px; background:#fff1ed; border-radius:6px; }

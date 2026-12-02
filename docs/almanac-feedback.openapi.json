@@ -183,6 +183,7 @@
                           "required": [
                             "viewOnly",
                             "savedOrExported",
+                            "completedAfterSearch",
                             "searchAndCompare",
                             "compareAndSave"
                           ],
@@ -192,6 +193,10 @@
                               "minimum": 0
                             },
                             "savedOrExported": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "completedAfterSearch": {
                               "type": "integer",
                               "minimum": 0
                             },

@@ -60,6 +60,7 @@ try{
   pass('Chọn nhanh 7/30/90 ngày và tháng sau, URL cố định, lịch tiếng Việt chọn xuyên năm bằng bàn phím và chặn khoảng quá dài');
   const checkboxes=page.locator('.planner-check input');await checkboxes.first().focus();await page.keyboard.press('Space');for(let i=1;i<3;i++)await checkboxes.nth(i).check();await expect(checkboxes.nth(3)).toBeDisabled();
   await page.getByRole('button',{name:'So sánh đã chọn',exact:true}).click();await expect(page.locator('.planner-compare-day')).toHaveCount(3);await expect(page.locator('.planner-compare-day').first()).toContainText('Giải thích cho việc xuất hành');
+  await expect(page.locator('.planner-differences li')).toHaveCount(3);
   const calendarExport=page.locator('#so-sanh .almanac-export');await calendarExport.locator('summary').click();
   await calendarExport.getByLabel('Nhắc trước',{exact:true}).selectOption('1');
   await calendarExport.screenshot({path:out+'/calendar-export.png'});

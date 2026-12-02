@@ -83,7 +83,7 @@ export default function TodayAlmanacWidget() {
               <span>Xem Lịch Vạn Niên & Chọn Ngày</span>
               <span aria-hidden="true">→</span>
             </a>
-            <a className="text-sm font-semibold text-son underline" href="/doi-ngay-am-duong">Đổi ngày âm ↔ dương</a>
+            <a className="inline-flex min-h-[44px] items-center text-sm font-semibold text-son underline underline-offset-4" href="/doi-ngay-am-duong">Đổi ngày âm ↔ dương</a>
             <span className="text-xs text-[#8a7762]">
               Xem ngày tốt cưới hỏi, khai trương, xuất hành...
             </span>

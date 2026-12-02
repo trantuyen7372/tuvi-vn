@@ -18,6 +18,22 @@ export function explanationContext(day:AlmanacDay):AlmanacExplanationContext {
   return {canChiDay,isHoangDao,hoangDaoStar,truc,sao28,goodStars,badStars,monthBoundary};
 }
 
+export function briefActivityReason(activity:ActivityId, assessment:ActivityAssessmentView) {
+  const work=ACTIVITY_RULES[activity].label.toLocaleLowerCase('vi-VN');
+  if(activity==='cauTai') return 'Lịch cổ truyền được dùng ở đây chưa có mục riêng cho cầu tài.';
+  const periods=assessment.periods;
+  if(periods.length>1 && periods.some(p=>p.status!==periods[0].status))
+    return `Ngày đổi tiết lúc ${periods[1].from}. Kết quả cho việc ${work} khác nhau trước và sau thời điểm này.`;
+  if(assessment.status==='unknown') return `Lịch cổ truyền chưa nêu rõ nên làm hay nên tránh ${work} trong ngày này.`;
+  if(assessment.status==='recommended') return `Lịch cổ truyền ghi ${work} trong mục nên làm của ngày này.`;
+  const specific=periods.some(p=>p.evidence.unfavorable.length>0);
+  const restriction=specific?`lịch cũng ghi kiêng ${work}`:'có điều kiêng chung áp dụng cho việc này';
+  if(assessment.status==='mixed') return `Mục nên làm có ghi ${work}, nhưng ${restriction}.`;
+  if(specific) return `Lịch cổ truyền ghi ${work} trong mục nên tránh của ngày này.`;
+  if(periods.some(p=>p.evidence.avoidStarting)) return 'Lịch cổ truyền khuyên tránh khởi sự các việc trong ngày này.';
+  return `Lịch cổ truyền chỉ khuyên làm một số việc trong ngày này. Danh sách đó không có việc ${work}.`;
+}
+
 /** Explain existing source evidence; never infer a verdict from star counts or prose. */
 export function explainActivity(activity:ActivityId, assessment:ActivityAssessmentView) {
   const work=ACTIVITY_RULES[activity].label.toLocaleLowerCase('vi-VN');

@@ -1,0 +1,288 @@
+{
+  "description": "Mẫu tổng hợp để kiểm tra phép tính. Điểm được tính tay theo quy ước ha-do-90-10-v2; không phải dữ liệu kiểm chứng tác động của SIM.",
+  "version": "ha-do-90-10-v2",
+  "sources": {
+    "traditional": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B701",
+    "cycles": "https://ctext.org/wiki.pl?chapter=218884&if=gb&remap=gb",
+    "moon": "https://eclipse.gsfc.nasa.gov/phase/phases2001.html",
+    "bazi": "https://6tail.cn/calendar/lunar.bazi.html",
+    "phone": "https://github.com/catamphetamine/libphonenumber-js"
+  },
+  "digitElements": [
+    null,
+    "Thủy",
+    "Hỏa",
+    "Mộc",
+    "Kim",
+    "Thổ",
+    "Thủy",
+    "Hỏa",
+    "Mộc",
+    "Kim"
+  ],
+  "relationships": [
+    {
+      "birth": "Kim",
+      "expected": {
+        "Kim": "same",
+        "Mộc": "controlled",
+        "Thủy": "outgoing",
+        "Hỏa": "opposes",
+        "Thổ": "supports"
+      }
+    },
+    {
+      "birth": "Mộc",
+      "expected": {
+        "Kim": "opposes",
+        "Mộc": "same",
+        "Thủy": "supports",
+        "Hỏa": "outgoing",
+        "Thổ": "controlled"
+      }
+    },
+    {
+      "birth": "Thủy",
+      "expected": {
+        "Kim": "supports",
+        "Mộc": "outgoing",
+        "Thủy": "same",
+        "Hỏa": "controlled",
+        "Thổ": "opposes"
+      }
+    },
+    {
+      "birth": "Hỏa",
+      "expected": {
+        "Kim": "controlled",
+        "Mộc": "supports",
+        "Thủy": "opposes",
+        "Hỏa": "same",
+        "Thổ": "outgoing"
+      }
+    },
+    {
+      "birth": "Thổ",
+      "expected": {
+        "Kim": "outgoing",
+        "Mộc": "opposes",
+        "Thủy": "controlled",
+        "Hỏa": "supports",
+        "Thổ": "same"
+      }
+    }
+  ],
+  "birthYears": [
+    {
+      "year": 1899,
+      "canChi": "Kỷ Hợi",
+      "napAm": "Bình Địa Mộc",
+      "element": "Mộc"
+    },
+    {
+      "year": 1984,
+      "canChi": "Giáp Tý",
+      "napAm": "Hải Trung Kim",
+      "element": "Kim"
+    },
+    {
+      "year": 1989,
+      "canChi": "Kỷ Tỵ",
+      "napAm": "Đại Lâm Mộc",
+      "element": "Mộc"
+    },
+    {
+      "year": 1990,
+      "canChi": "Canh Ngọ",
+      "napAm": "Lộ Bàng Thổ",
+      "element": "Thổ"
+    },
+    {
+      "year": 2025,
+      "canChi": "Ất Tỵ",
+      "napAm": "Phúc Đăng Hỏa",
+      "element": "Hỏa"
+    },
+    {
+      "year": 2026,
+      "canChi": "Bính Ngọ",
+      "napAm": "Thiên Hà Thủy",
+      "element": "Thủy"
+    },
+    {
+      "year": 2030,
+      "canChi": "Canh Tuất",
+      "napAm": "Thoa Xuyến Kim",
+      "element": "Kim"
+    }
+  ],
+  "scores": [
+    {
+      "phone": "0916161616",
+      "year": 1989,
+      "element": 80,
+      "balance": 10,
+      "total": 90,
+      "note": "8 Thủy × 10 và 1 Kim × 0."
+    },
+    {
+      "phone": "0999999999",
+      "year": 1989,
+      "element": 0,
+      "balance": 0,
+      "total": 0,
+      "note": "9 Kim × 0, toàn số lẻ."
+    },
+    {
+      "phone": "0912345678",
+      "year": 1989,
+      "element": 46,
+      "balance": 10,
+      "total": 56,
+      "note": "2 Thủy × 10 + 2 Hỏa × 4 + 2 Mộc × 8 + 2 Kim × 0 + 1 Thổ × 2."
+    },
+    {
+      "phone": "0938383838",
+      "year": 1989,
+      "element": 64,
+      "balance": 10,
+      "total": 74,
+      "note": "8 Mộc × 8 và 1 Kim × 0."
+    },
+    {
+      "phone": "0927272727",
+      "year": 1989,
+      "element": 32,
+      "balance": 10,
+      "total": 42,
+      "note": "8 Hỏa × 4 và 1 Kim × 0."
+    },
+    {
+      "phone": "0955555555",
+      "year": 1989,
+      "element": 16,
+      "balance": 0,
+      "total": 16,
+      "note": "8 Thổ × 2 và 1 Kim × 0, toàn số lẻ."
+    },
+    {
+      "phone": "0900000000",
+      "year": 1989,
+      "element": 40,
+      "balance": 3,
+      "total": 43,
+      "note": "8 số 0 × 5 và 1 Kim × 0, lệch 8/1."
+    },
+    {
+      "phone": "0900012340",
+      "year": 1989,
+      "element": 42,
+      "balance": 8,
+      "total": 50,
+      "note": "4 số 0 × 5 + 1 Thủy × 10 + 1 Hỏa × 4 + 1 Mộc × 8, lệch 6/3."
+    },
+    {
+      "phone": "0916161616",
+      "year": 1984,
+      "element": 40,
+      "balance": 10,
+      "total": 50,
+      "note": "8 Thủy × 4 và 1 Kim × 8."
+    },
+    {
+      "phone": "0916161616",
+      "year": 1990,
+      "element": 20,
+      "balance": 10,
+      "total": 30,
+      "note": "8 Thủy × 2 và 1 Kim × 4."
+    },
+    {
+      "phone": "0916161616",
+      "year": 2025,
+      "element": 2,
+      "balance": 10,
+      "total": 12,
+      "note": "8 Thủy × 0 và 1 Kim × 2."
+    },
+    {
+      "phone": "0916161616",
+      "year": 2026,
+      "element": 74,
+      "balance": 10,
+      "total": 84,
+      "note": "8 Thủy × 8 và 1 Kim × 10."
+    },
+    {
+      "phone": "0338383838",
+      "year": 2025,
+      "element": 90,
+      "balance": 10,
+      "total": 100,
+      "note": "9 Mộc × 10, gồm 4 chẵn và 5 lẻ."
+    }
+  ],
+  "calendar": [
+    {
+      "date": "1900-01-01",
+      "year": 1899,
+      "note": "Năm âm trước năm dương vẫn nằm trong miền hỗ trợ."
+    },
+    {
+      "date": "2026-02-10",
+      "year": 2025,
+      "note": "Sau Lập Xuân nhưng trước Tết; nạp âm năm âm vẫn lấy Ất Tỵ."
+    },
+    {
+      "date": "2026-02-16",
+      "year": 2025,
+      "note": "Ngày trước Tết."
+    },
+    {
+      "date": "2026-02-17",
+      "year": 2026,
+      "lunar": {
+        "day": 1,
+        "month": 1,
+        "year": 2026,
+        "leap": false
+      },
+      "note": "Đúng ngày Tết."
+    },
+    {
+      "date": "2030-02-02",
+      "year": 2030,
+      "lunar": {
+        "day": 1,
+        "month": 1,
+        "year": 2030,
+        "leap": false
+      },
+      "chineseYear": 2029,
+      "note": "Sóc 16:07 UT = 23:07 UTC+7, khác ngày UTC+8. Không thay bằng năm từ lịch Trung Quốc."
+    }
+  ],
+  "newMoonsUT": [
+    "2025-01-29T12:36:00Z",
+    "2026-01-18T19:52:00Z",
+    "2026-02-17T12:01:00Z",
+    "2030-02-02T16:07:00Z"
+  ],
+  "validPhones": [
+    "0391234567",
+    "0561234567",
+    "0781234567",
+    "0812345678",
+    "0912345678",
+    "+84 912 345 678",
+    "0084912345678",
+    "84912345678",
+    "０９１２３４５６７８"
+  ],
+  "invalidPrefixes": [
+    "0712345678",
+    "0801234567",
+    "0521234567",
+    "0992123456"
+  ]
+}

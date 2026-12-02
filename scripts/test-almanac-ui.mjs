@@ -4,6 +4,8 @@ const base=process.env.BASE_URL||'http://localhost:3100', out='outputs/almanac';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:chromium.executablePath(),headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US',timezoneId:'America/Los_Angeles'});
+// Weather has its own suite; calendar regression checks must not call a live provider.
+await context.route('**/api/weather?*',route=>{const q=new URL(route.request().url()).searchParams,date=q.get('date');return route.fulfill({contentType:'application/json',body:JSON.stringify({status:'unavailable',date,location:{id:q.get('location'),name:'Hà Nội'},reason:'missing',availableFrom:date,availableUntil:date})});});
 await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
 const page=await context.newPage(), errors=[], checks=[];
 async function selectDate(target, date) {
@@ -25,6 +27,15 @@ try{
   await page.goto(base+'/xem-ngay/2026-12-03');
   await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');
   await expect(page.locator('#calendar-rating-title')).toHaveText('Ngày tốt');
+  const answer=page.locator('.day-rating-banner');
+  await expect(answer.locator('.day-rating-description')).toContainText('xuất hành trong mục nên làm');
+  await expect(answer.getByRole('link',{name:'Tìm ngày khác'})).toHaveAttribute('href',/tu=2026-12-03.*viec=xuatHanh/);
+  await expect(answer.locator('.planner-save summary')).toBeVisible();
+  await expect(page.locator('.day-lunar-reminder')).toHaveAttribute('href','/xem-ngay/nhac-lich-am?date=2026-12-03');
+  await page.getByLabel('Việc cần xem',{exact:true}).selectOption('cuoiHoi');
+  await expect(page.locator('#thoi-tiet-ngay')).toHaveCount(0);
+  await expect(answer.getByRole('link',{name:'Tìm ngày khác'})).toHaveAttribute('href',/viec=cuoiHoi/);
+  await page.getByLabel('Việc cần xem',{exact:true}).selectOption('xuatHanh');
   await page.getByRole('link',{name:'Tháng sau',exact:true}).click();
   await expect(page).toHaveURL(/2027-01-01\?viec=xuatHanh#lich-thang$/);
   await expect(page.getByLabel('Việc cần xem',{exact:true})).toHaveValue('xuatHanh');
@@ -104,7 +115,7 @@ try{
     await expect(page.locator('.day-overview-rating')).toContainText(visibleLabels[status][0]);
     await expect(page.locator('.month-day[aria-current=date] .month-rating')).toHaveText(visibleLabels[status][1]);
     await expect(page.locator('.day-week-strip a[aria-current=date] small')).toHaveText(visibleLabels[status][1]);
-    if(status==='mixed')await expect(page.locator('.day-rating-description')).toContainText('điều cần tránh');
+    if(status==='mixed')await expect(page.locator('.day-rating-description')).toContainText('trước và sau');
     if(status==='unknown')await expect(page.locator('.day-rating-description')).toContainText('chưa nêu rõ');
     const order=await page.evaluate(()=>document.querySelector('#ket-luan-ngay').compareDocumentPosition(document.querySelector('.day-sheet')));
     expect(order&2).toBeTruthy();

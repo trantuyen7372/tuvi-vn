@@ -5,7 +5,7 @@ import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = publicMetadata(
   '/xin-xam',
-  'Xin xăm Quan Âm online – 100 quẻ xăm kèm lời giải | Xem Tử Vi Online',
+  'Xin xăm Quan Âm online – 100 quẻ xăm kèm lời giải',
   'Tĩnh tâm xin xăm Quan Âm trực tuyến với 100 linh quẻ cổ truyền, thơ tứ tuyệt, điển cố xưa và lời bình giải chi tiết cho công danh, tài lộc, gia đạo.'
 );
 

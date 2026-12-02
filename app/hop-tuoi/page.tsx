@@ -5,7 +5,7 @@ import StructuredData from '@/components/StructuredData';
 
 export const metadata: Metadata = publicMetadata(
   '/hop-tuoi',
-  'Xem bói hợp tuổi – So sánh 2 lá số Tử Vi vợ chồng, làm ăn | Xem Tử Vi Online',
+  'Xem bói hợp tuổi – So sánh 2 lá số Tử Vi vợ chồng, làm ăn',
   'Bình giải tương hợp 2 tuổi theo Ngũ Hành Nạp Âm, Thiên Can Địa Chi, Cung Phi Bát Trạch và Tử Vi Đẩu Số. Nhận diện điểm sáng, thách thức và cách hóa giải thực tế.'
 );
 

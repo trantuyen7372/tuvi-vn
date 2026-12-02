@@ -15,6 +15,26 @@ bộ lọc có tính cả tự động hóa Playwright. Đây là phép đo loca
 phải Core Web Vitals thực địa hay INP. Dùng bản production trên cùng máy, cùng
 số lượt và cấu hình khi so sánh. Công cụ gửi DNT/GPC để bỏ qua đo hành trình.
 
+Thời tiết: khối chọn địa điểm trong trang Xem ngày dùng MET Norway, không cần
+API key. Mặc định Hà Nội; nếu đã chọn nơi khác thì giữ lựa chọn trên thiết bị.
+Hiển thị nhiệt độ, lượng mưa theo khoảng giờ và gió tại 12 địa điểm;
+ngày ngoài phạm vi có thông báo riêng. Không dùng thời tiết để thay đổi đánh
+giá tốt/xấu theo lịch. Xem [nguồn, quy ước và API](docs/weather-api.md).
+Kiểm tra bằng `npm run test:weather` và `npm run test:weather:ui` (sau build).
+
+Sim hợp tuổi: `/sim-hop-tuoi` đối chiếu chữ số theo Hà Đồ với nạp âm năm âm,
+để số 0 trung tính và giữ riêng chiều sinh–khắc. Nhập năm âm hoặc đổi từ ngày
+sinh dương lịch ngay trên trình duyệt (UTC+7). Số điện thoại/ngày sinh không
+gửi trong request, không đưa lên URL và không lưu vào storage; biểu mẫu vô hiệu
+khi chưa có JavaScript. Điểm tham khảo trên thang 100 chấm 9 chữ số sau số 0 mở đầu, gồm ngũ hành 90 và cân
+bằng chẵn/lẻ 10, có công thức và điểm từng nhóm; không dùng số nút để cộng điểm,
+không dự đoán may rủi, định giá SIM hay lập Bát Tự.
+Đầu số được kiểm tra bằng `libphonenumber-js/mobile`; điểm được ghi rõ là theo
+phương pháp của website, với nguồn và phạm vi áp dụng cho từng phần.
+Chạy `npm run test:sim` (gồm bộ mẫu đối chiếu tính tay),
+`npm run test:sim:reference`, `npm run test:sim:ui` (sau build). Bảng 60 nạp âm dùng
+chung với lịch được giữ tại `lib/nap-am.ts`.
+
 Xem ngày: `/xem-ngay` hiển thị hôm nay theo UTC+7; `/xem-ngay/YYYY-MM-DD` lưu và chia sẻ một ngày trong khoảng 1900–2100. Tháng âm được tính riêng cho Việt Nam bằng thiên văn ShouXing của lunar-typescript (MIT); trang ghi rõ quy ước tháng âm/tháng tiết khí và nguồn bảng tra. Chạy `npm run test:almanac` để đối chiếu lịch và quy tắc, `npm run test:almanac:ui` để kiểm tra giao diện khi server đang chạy. Sitemap chỉ liệt kê cửa sổ 15 ngày quanh hôm nay; các ngày hợp lệ khác vẫn có canonical riêng.
 
 Bộ xem ngày v3 tra trực tiếp bảng nên/kiêng theo Can Chi ngày và tháng tiết khí của lunar-typescript 1.8.6, không suy diễn công việc từ tên trực. Ngày đổi tháng tiết khí được tách trước/sau thời điểm giao tiết tại UTC+7. Bốn trạng thái: thuận, kiêng, có ý kiến khác nhau, chưa đủ dữ liệu; 24 công việc chia 5 nhóm có dữ liệu tra thực tế. Ngày kỵ dân gian được trình bày thành lưu ý riêng, không tự thay đổi kết luận theo mọi công việc khi chưa xác minh phạm vi. Mục Cầu tài cũ chưa có dữ liệu ngày riêng nên giữ “chưa đủ dữ liệu”. Các bài kiểm tra có 12 ngày sóc độc lập từ bảng NASA và đối chiếu 720 khung giờ trong chu kỳ Can Chi. Đây là kiểm chứng lịch và tính nhất quán của bảng nguồn, chưa xác minh khả năng dự báo may rủi hay một bản cổ thư Việt Nam độc lập.

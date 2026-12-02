@@ -111,7 +111,7 @@ export default function ChartBoard({
           </svg>
           <span className="relative mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8c6729]">✦ Thiên Bàn Mệnh Số ✦</span>
           <div className="relative max-w-full break-words font-serif text-2xl font-bold text-son [overflow-wrap:anywhere]">{chart.input.name || 'Lá số Tử Vi'}</div>
-          <div className="relative mt-1 inline-flex items-center gap-1.5 rounded-full border border-[#dfceaf] bg-white/90 px-3 py-0.5 text-xs font-semibold text-[#544331] shadow-sm">{chart.input.gender === 'nu' ? 'Nữ mệnh' : 'Nam mệnh'} · tuổi {chart.zodiac}</div>
+          <div className="relative mt-1 inline-flex items-center gap-1.5 rounded-full border border-[#dfceaf] bg-white/90 px-3 py-0.5 text-xs font-semibold text-[#544331] shadow-sm">{chart.input.gender === 'nu' ? 'Nữ mệnh' : 'Nam mệnh'} · tuổi {chart.canChi.split(' - ')[0] || chart.zodiac}</div>
           <dl className="relative mt-3.5 grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 rounded-xl border border-[#e4d3b6] bg-white/85 px-4 py-3 text-left text-[12.5px] shadow-sm backdrop-blur-sm">
             <dt className="font-medium text-[#8a755b]">Dương lịch</dt><dd className="font-medium text-[#2b2118]">{chart.solarDate}</dd>
             <dt className="font-medium text-[#8a755b]">Âm lịch</dt><dd className="font-medium text-[#2b2118]">{chart.lunarText}</dd>

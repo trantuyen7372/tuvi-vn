@@ -8,12 +8,13 @@
 .day-view-nav a{flex:1;min-width:0;text-align:center;padding:9px 10px;font-size:.875rem;font-weight:600;color:var(--day-muted);border-radius:8px;display:grid;place-items:center}
 .day-view-nav a[aria-current=page],.day-view-nav a:hover{background:var(--surface);color:var(--calendar-accent);box-shadow:0 1px 4px #49351810}
 .day-calendar-page .day-toolbar{box-shadow:none;padding:16px 20px;margin-bottom:16px;border-radius:12px;gap:18px}
-.day-date-search{position:relative;flex:0 1 440px;min-width:0}
-.day-date-search>summary{display:flex;align-items:center;gap:14px;min-height:44px;cursor:pointer;list-style:none;font-size:.875rem}
+.day-date-search{position:relative;flex:0 1 auto;min-width:0}
+.day-date-search>summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--day-line);border-radius:8px;background:var(--day-soft);cursor:pointer;list-style:none;font-size:.875rem}
 .day-date-search>summary::-webkit-details-marker{display:none}
 .day-date-search>summary span{color:var(--day-muted)}
 .day-date-search>summary strong{font-weight:600;color:var(--calendar-accent)}
-.day-date-search>summary i{font-style:normal;color:var(--day-muted);margin-left:auto}
+.day-date-search>summary i{font-style:normal;color:var(--day-muted);transition:transform .15s}
+.day-date-search[open]{flex-basis:100%}
 .day-date-search[open]>summary{margin-bottom:14px}
 .day-date-search[open]>summary i{transform:rotate(180deg)}
 .day-date-search>div{padding-top:12px;border-top:1px solid var(--day-line)}
@@ -230,6 +231,13 @@
 :is(.day-rating-banner,.day-overview).is-unknown{--rating-ink:var(--day-gold);--rating-bg:#fff7e5;--rating-line:#e5d19d;--rating-solid:var(--day-gold)}
 .day-rating-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:28px;align-items:center;background:var(--surface);border:1px solid var(--rating-line);border-left:5px solid var(--rating-solid);border-radius:14px;padding:22px 24px;margin-bottom:20px}
 .day-rating-copy{min-width:0}
+.day-rating-actions{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--rating-line);margin-top:6px;padding-top:4px;scroll-margin-top:100px}
+.day-rating-actions .planner-save{margin:0;min-width:0}
+.day-rating-actions .planner-save[open]{width:100%}
+.day-rating-actions .planner-save summary,.day-rating-actions>a,.day-lunar-reminder{min-height:44px;padding-block:10px;font-size:.9375rem;color:var(--son);font-weight:600}
+.day-lunar-reminder{padding-inline:16px}
+.planner-differences{border-left:3px solid var(--son);padding:8px 14px;margin:12px 0 18px;background:var(--surface)}
+.planner-differences li{margin-top:6px}
 .day-rating-date{font-size:.875rem;color:var(--day-muted);font-weight:600;margin-bottom:10px;letter-spacing:.035em}
 .day-rating-headline{display:flex;align-items:center;gap:12px;color:var(--rating-ink)}
 .day-rating-headline>span{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;background:var(--rating-bg);border-radius:50%;font-size:1.75rem;font-weight:700}

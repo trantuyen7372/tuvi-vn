@@ -33,7 +33,7 @@ try{
   expect((await context.request.get(base+'/api/almanac/reports?id='+reportId)).status()).toBe(405);expect((await context.request.get(base+'/api/admin/almanac')).status()).toBe(401);
   pass('Báo sai từ ngày và công việc đang xem, tự đính kèm phiên bản, nhận mã phản hồi và không có đường đọc công khai');
   await context.addCookies([{name:'tuvi_customer',value:customerToken,url:base,httpOnly:true,sameSite:'Lax'}]);await page.setViewportSize({width:1440,height:1000});await page.reload();
-  const save=page.locator('#danh-gia-cong-viec .planner-save');await save.locator('summary').click();await save.getByLabel('Ghi chú riêng tư',{exact:true}).fill('PRIVATE_SAVED_NOTE');await save.getByRole('button',{name:'Lưu vào tài khoản',exact:true}).click();await expect(save.getByRole('status')).toContainText('Đã lưu');
+  const save=page.locator('#luu-ngay .planner-save');await save.locator('summary').click();await save.getByLabel('Ghi chú riêng tư',{exact:true}).fill('PRIVATE_SAVED_NOTE');await save.getByRole('button',{name:'Lưu vào tài khoản',exact:true}).click();await expect(save.getByRole('status')).toContainText('Đã lưu');
   expect((await context.request.get(base+'/api/admin/almanac')).status()).toBe(401);
   await page.getByRole('link',{name:'Tìm & so sánh ngày →',exact:true}).click();
   const boxes=page.locator('.planner-check input');await expect(boxes.first()).toBeEnabled();await boxes.nth(0).check();await boxes.nth(1).check();await page.getByRole('button',{name:'So sánh đã chọn',exact:true}).click();await expect(page.locator('.planner-compare-day')).toHaveCount(2);
@@ -46,9 +46,9 @@ try{
   await adminPage.getByRole('link',{name:'Xem ngày & phản hồi',exact:true}).click();const section=adminPage.locator('#admin-almanac');await expect(section.locator('.admin-almanac-issue')).toHaveCount(1);
   await expect.poll(async()=>{const r=await adminContext.request.get(base+'/api/admin/almanac');const j=await r.json();return j.analytics.steps.every(s=>s.visits===1);}).toBe(true);
   const adminData=await(await adminContext.request.get(base+'/api/admin/almanac')).json();expect(adminData.analytics.sessions).toBe(1);expect(adminData.analytics.sources[0].source).toBe('google');
-  await expect(section.locator('.admin-almanac-outcomes article')).toHaveCount(4);
+  await expect(section.locator('.admin-almanac-outcomes article')).toHaveCount(5);
   await expect(section.locator('.admin-almanac-outcomes article').first()).toContainText('100%');
-  expect(adminData.analytics.usage).toEqual({viewOnly:0,savedOrExported:1,searchAndCompare:1,compareAndSave:1});
+  expect(adminData.analytics.usage).toEqual({viewOnly:0,savedOrExported:1,completedAfterSearch:1,searchAndCompare:1,compareAndSave:1});
   const issue=section.locator('.admin-almanac-issue');await expect(issue).toContainText(privateMessage);expect(await adminPage.evaluate(()=>window.__reportInjected)).toBeUndefined();
   await issue.locator('.admin-issue-snapshot summary').click();await expect(issue.locator('.admin-issue-snapshot')).toContainText('09:52:31');
   await section.screenshot({path:out+'/admin-overview.png'});

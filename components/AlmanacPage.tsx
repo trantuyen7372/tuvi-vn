@@ -85,7 +85,7 @@ export default function AlmanacPage({ date, isToday = false, activity=DEFAULT_AC
         <div className="day-quick-pair"><div><span>Hỷ thần</span><b>{day.directions.joy}</b></div><div><span>Tài thần</span><b>{day.directions.wealth}</b></div><div><span>Can Chi đối xung</span><b>{day.tuoiXung.join(', ')}</b></div></div>
       </section>} />
     <nav className="day-section-nav" aria-label="Mục lục xem ngày">{[
-      ['danh-gia-cong-viec','Theo công việc'],['tong-quan','Tổng quan'],['nen-kieng','Nên & kiêng'],['gio-trong-ngay','Giờ tốt xấu'],['sao-trong-ngay','Sao trong ngày'],['xuat-hanh','Xuất hành'],['nguon-lich','Phương pháp & nguồn'],
+      ['danh-gia-cong-viec','Theo công việc'],['tong-quan','Tổng quan'],['nen-kieng','Nên & kiêng'],['gio-trong-ngay','Giờ tốt xấu'],['sao-trong-ngay','Sao trong ngày'],['xuat-hanh','Xuất hành'],['nguon-lich','Cách xem ngày và nguồn tham khảo'],
     ].map(([id,text]) => <a key={id} href={`#${id}`}>{text}</a>)}</nav>
     <div className="day-details-heading"><h2>Thông tin đối chiếu</h2><p>Mở từng mục khi cần tra cứu sâu hơn.</p></div>
     <div className="day-details-grid">
@@ -139,16 +139,40 @@ export default function AlmanacPage({ date, isToday = false, activity=DEFAULT_AC
         <div className="day-travel-grid">{day.travelHours.slice(0,6).map((hour,i) => <div key={hour.branch} className={hour.good ? 'is-good' : ''}><div><b>{hour.name}</b><span>{hour.good ? 'Thuận' : 'Thận trọng'}</span></div><strong>{hour.timeRange} · {day.travelHours[i+6].timeRange}</strong><p>{hour.meaning}</p></div>)}</div>
       </Card>
     </div>
-    <section className="day-source-block" aria-labelledby="source-title"><details className="day-source-disclosure"><summary><div><h2 id="source-title">Phương pháp & nguồn dữ liệu</h2><p>Xem cách tính lịch và các tài liệu được sử dụng.</p></div><span aria-hidden="true">+</span></summary><div className="day-guide" id="nguon-lich"><div><p className="day-eyebrow">HIỂU CÁCH TRA CỨU</p><h3 className="day-guide-title">Nguồn dữ liệu & cách xem ngày</h3><p>Lịch âm và tiết khí được tính bằng thiên văn. Phần tốt/xấu là cách phân loại theo quy ước cổ truyền, không phải dự báo đã được kiểm chứng khoa học về kết quả công việc.</p><a href="/phuong-phap">Phương pháp của website</a></div>
-      <div className="day-guide-content"><h3>Quy ước được áp dụng</h3><p>Lịch âm được tính từ thời điểm sóc và trung khí tại UTC+7. Can Chi năm đổi theo năm âm lịch; Can Chi tháng trên tờ lịch dùng tháng âm. Trực và bảng cát/hung tinh trên tờ lịch dùng tháng tiết khí tại 12:00. Bảng nên/kiêng và đánh giá công việc dùng thời điểm đổi tháng tiết khí thực tế trong ngày. Phạm vi tra cứu: 1900–2100, quy đổi theo UTC+7 hiện đại.</p><h3>Nguồn tính toán và bảng tra</h3><ul><li><a href="https://github.com/6tail/lunar-typescript" target="_blank" rel="noreferrer">6tail/lunar-typescript 1.8.6 (MIT)</a>: thuật toán thiên văn ShouXing, chu kỳ sao, phương hướng và bảng cát/hung tinh. Lịch âm Việt Nam được tính riêng theo UTC+7 từ thời điểm thiên văn của thư viện.</li><li>Bảng nên làm/kiêng làm được tra trực tiếp từ dữ liệu lunar-typescript 1.8.6 theo Can Chi ngày và tháng tiết khí, rồi dịch thuật ngữ sang tiếng Việt. Các quy tắc hoàng/hắc đạo, giờ tốt và ngày kỵ được mã hóa riêng theo quy ước được nêu trên trang; không thay thế bảng nên/kiêng bằng diễn giải theo tên trực.</li><li>Giờ Lý Thuần Phong: lấy (tháng âm + ngày âm + chỉ số giờ − 2) chia dư 6; giờ Tý có chỉ số 0, thứ tự Đại An, Tốc Hỷ, Lưu Niên, Xích Khẩu, Tiểu Cát, Không Vong.</li><li>Kiểm tra lịch âm: đối chiếu ngày sóc với <a href="https://eclipse.gsfc.nasa.gov/phase/phases2001.html" target="_blank" rel="noreferrer">bảng pha Mặt Trăng NASA</a> sau khi quy đổi UTC+7. Phép đối chiếu này kiểm tra lịch âm, không kiểm chứng tính may rủi.</li><li>Ngày xuất hành Khổng Minh: đối chiếu bảng của <a href="https://fengshuikiman.net/wp/tu-xem-ngay-xuat-hanh-theo-khong-minh/" target="_blank" rel="noreferrer">Kim An</a> và <a href="https://lich365.net/lich-khong-minh.html" target="_blank" rel="noreferrer">Lịch 365</a>. Ngày 30 áp dụng mục riêng của bảng; trường hợp nguồn không thống nhất được ghi rõ.</li></ul>
-        <details className="day-filter-method"><summary>Bộ lọc xác định ngày phù hợp như thế nào?</summary><div id="cach-loc-ngay">
-          <p>Tra công việc đúng nghĩa trong bảng nên làm và kiêng làm theo Can Chi ngày, tháng tiết khí. Riêng ngày giao tiết đổi tháng, tra cả hai khoảng và giữ nguyên những khác biệt.</p>
-          <table><caption>Thuật ngữ dùng cho bộ lọc công việc</caption><thead><tr><th scope="col">Công việc</th><th scope="col">Mục tra trong nguồn</th></tr></thead><tbody>
-            {SUPPORTED_ACTIVITIES.map(id=><tr key={id}><th scope="row">{ACTIVITY_RULES[id].label}</th><td>{ACTIVITY_RULES[id].codes.map(activityLabel).join(' / ')}</td></tr>)}
-          </tbody></table>
-          <ul><li><b>Nên làm:</b> nguồn ghi nên làm, không có mục kiêng trái ngược trong cùng bảng; điều kiện phải đúng ở cả hai khoảng nếu đổi tháng tiết khí.</li><li><b>Nên tránh:</b> nguồn ghi kiêng hoặc có lệnh hạn chế chung mà không có ý kiến thuận ngược lại.</li><li><b>Cần cân nhắc:</b> mục nên/kiêng trong bảng trái nhau; hoặc nhận định thay đổi trước/sau giao tiết.</li><li><b>Bình thường (nguồn chưa ghi riêng):</b> bảng không ghi rõ công việc và không có điều hạn chế đang áp dụng.</li></ul><p>Nhãn trên lịch: Ngày tốt là trạng thái thuận; Ngày xấu là có điều kiêng. Bình thường (BT) là cách hiển thị trạng thái cần cân nhắc hoặc tùy công việc, không có nghĩa mọi việc đều thuận. Khi nguồn chưa ghi riêng nên/kiêng, trang cũng hiển thị Bình thường và nêu rõ trong căn cứ. Nhãn tổng quan dùng đúng kết quả của 24 công việc, không cộng điểm hoặc đếm sao để xếp hạng.</p><p>24 công việc có mục tra thực tế trong bảng ngày được chia theo nhóm. Cưới gả, dạm hỏi và đính ước được xét riêng; giao dịch khác với lập khế ước; nhập trạch khác với chuyển chỗ ở. Mục Cầu tài cũ chưa có dữ liệu ngày riêng nên hiển thị Bình thường kèm chú thích nguồn chưa ghi riêng, kể cả khi gặp điều kiêng chung; không tự thay bằng Thu, nạp tài.</p><p>Tam Nương, Nguyệt Kỵ và Dương Công kỵ nhật được trình bày như lưu ý dân gian riêng. Chưa xác minh phạm vi kiêng theo từng việc nên không dùng để kết luận mọi việc đều xấu.</p><p><a href="https://github.com/OPN48/cnlunar" target="_blank" rel="noreferrer">cnlunar (MIT)</a> được dùng để đối chiếu nội bộ theo phiên bản cố định, chưa dùng để quyết định kết quả trên trang. Bộ này theo lịch Trung Quốc/Hồng Kông và có quy ước tháng khác; độ khớp giữa hai bộ không được coi là độ chính xác.</p><p>Cát tinh, hung tinh, hoàng/hắc đạo và các phép xuất hành được hiển thị để đối chiếu; không cộng trừ thành điểm số tự đặt. Chưa xét tuổi riêng và chưa xác minh theo một ấn bản cổ thư Việt Nam độc lập.</p>
-        </div></details><p className="day-caption">Trang tham khảo về cấu trúc: <a href="https://lichngaytot.com/xem-ngay-tot-xau.html" target="_blank" rel="noreferrer">Lịch Ngày Tốt</a>. Các bảng nguồn khác nhau được trình bày riêng; website không lấy dữ liệu trực tiếp từ trang tham khảo khi bạn tra cứu.</p></div>
-    </div></details></section>
+    <section className="day-source-block" aria-labelledby="source-title">
+      <details className="day-source-disclosure">
+        <summary><h2 id="source-title">Cách xem ngày và nguồn tham khảo</h2><span aria-hidden="true">+</span></summary>
+        <div className="day-guide" id="nguon-lich">
+          <div>
+            <h3 className="day-guide-title">Ngày này có hợp với việc bạn chọn?</h3>
+            <p>Trang dùng lịch Việt Nam theo múi giờ UTC+7. Để xem một việc như xuất hành hay cưới hỏi, trang tra mục nên làm và nên tránh trong bảng lịch cổ truyền của <a href="https://github.com/6tail/lunar-typescript" target="_blank" rel="noreferrer">lunar-typescript 1.8.6</a>, dựa vào Can Chi của ngày và tháng tiết khí.</p>
+            <p>Nếu hai mục ghi khác nhau, kết luận sẽ nêu cả điểm thuận và điều cần tránh. Nếu ngày đó đổi tháng tiết khí, bạn có thể xem riêng kết quả trước và sau giờ chuyển tiết.</p>
+          </div>
+          <div className="day-guide-content">
+            <details className="day-filter-method"><summary>Cách đọc kết quả theo từng công việc</summary><div id="cach-loc-ngay">
+              <ul>
+                <li><b>Ngày tốt.</b> Bảng ghi việc bạn chọn trong mục nên làm và không có điều kiêng nào áp dụng cho việc đó.</li>
+                <li><b>Ngày xấu.</b> Có điều kiêng áp dụng cho việc bạn chọn và bảng không ghi việc đó trong mục nên làm.</li>
+                <li><b>Ngày bình thường.</b> Bảng chưa ghi rõ về việc này. Nhãn này cũng xuất hiện khi các căn cứ trái nhau hoặc kết quả thay đổi theo giờ. Khi đó, phần kết luận sẽ ghi “Cần cân nhắc” và giải thích lý do.</li>
+              </ul>
+              <p>Cưới gả và dạm hỏi được tra riêng, cũng như nhập trạch và chuyển chỗ ở. Tuổi cá nhân chưa được xét trong kết quả. Ngày Tam Nương, Nguyệt Kỵ và Dương Công kỵ nhật được ghi riêng để bạn tham khảo.</p>
+              <table><caption>Các công việc và tên tương ứng trong bảng lịch</caption><thead><tr><th scope="col">Công việc</th><th scope="col">Mục tra trong nguồn</th></tr></thead><tbody>
+                {SUPPORTED_ACTIVITIES.map(id=><tr key={id}><th scope="row">{ACTIVITY_RULES[id].label}</th><td>{ACTIVITY_RULES[id].codes.map(activityLabel).join(' / ')}</td></tr>)}
+              </tbody></table>
+            </div></details>
+            <details className="day-filter-method"><summary>Tài liệu và quy ước tính lịch</summary>
+              <ul>
+                <li>Lịch âm Việt Nam trong giai đoạn 1900–2100 được tính từ thời điểm sóc và trung khí theo UTC+7. Ngày sóc được đối chiếu với <a href="https://eclipse.gsfc.nasa.gov/phase/phases2001.html" target="_blank" rel="noreferrer">bảng pha Mặt Trăng của NASA</a>.</li>
+                <li>Can Chi năm và tháng trên tờ lịch theo năm và tháng âm. Trực và các sao trong ngày lấy theo tháng tiết khí lúc 12 giờ trưa. Bảng nên làm và nên tránh dùng giờ chuyển tiết thực tế.</li>
+                <li>Giờ xuất hành theo Lý Thuần Phong được tra theo chu kỳ sáu giờ chi, dựa vào tháng âm, ngày âm và chi giờ. Bảng ngày xuất hành Khổng Minh được đối chiếu với <a href="https://fengshuikiman.net/wp/tu-xem-ngay-xuat-hanh-theo-khong-minh/" target="_blank" rel="noreferrer">Kim An</a> và <a href="https://lich365.net/lich-khong-minh.html" target="_blank" rel="noreferrer">Lịch 365</a>.</li>
+                <li>Trang đối chiếu thêm với <a href="https://github.com/OPN48/cnlunar" target="_blank" rel="noreferrer">cnlunar</a>. Hai bộ lịch có quy ước tháng khác nhau. Nhận định tốt, xấu trên trang là thông tin tham khảo theo lịch cổ truyền.</li>
+              </ul>
+              <a href="/phuong-phap">Tìm hiểu phương pháp của website</a>
+            </details>
+          </div>
+        </div>
+      </details>
+    </section>
     <section className="day-faq" aria-labelledby="day-faq-title"><h2 id="day-faq-title">Giải đáp khi xem ngày</h2>{FAQS.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
     <StructuredData data={{'@context':'https://schema.org','@type':'FAQPage', mainEntity:FAQS.map(([q,a]) => ({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}} />
   </main>;

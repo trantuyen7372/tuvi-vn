@@ -15,6 +15,7 @@ function Analytics({report}:{report:Data['analytics']}){
   const usage=report.usage;
   const outcomes=usage?[
     {label:'Lưu hoặc tạo file lịch',count:usage.savedOrExported,total:report.sessions,base:'phiên sử dụng'},
+    {label:'Tìm ngày rồi lưu hoặc tạo file lịch',count:usage.completedAfterSearch,total:stepCount('almanac_search'),base:'phiên tìm ngày'},
     {label:'Có tìm và so sánh',count:usage.searchAndCompare,total:stepCount('almanac_search'),base:'phiên tìm ngày'},
     {label:'Có so sánh và lưu',count:usage.compareAndSave,total:stepCount('almanac_compare'),base:'phiên so sánh'},
     {label:'Chỉ xem, chưa thao tác thêm',count:usage.viewOnly,total:report.sessions,base:'phiên sử dụng'},
@@ -23,7 +24,7 @@ function Analytics({report}:{report:Data['analytics']}){
     <div className="admin-almanac-heading"><div><h3>Phiên sử dụng xem ngày</h3><p>Các phiên bắt đầu trong khoảng lọc; mỗi thao tác chỉ tính một lần trong phiên.</p></div><b>{report.sessions}</b></div>
     {!report.enabled&&<p className="admin-notice">Đang tắt thu thập hành trình. Số liệu cũ vẫn hiển thị trong thời hạn lưu.</p>}
     <div className="admin-almanac-outcomes">{outcomes.map(item=><article key={item.label}><h4>{item.label}</h4><strong>{item.total?(item.count/item.total*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'—'}</strong><p>{item.count.toLocaleString('vi-VN')} / {item.total.toLocaleString('vi-VN')} {item.base}</p></article>)}</div>
-    {outcomes.length>0&&<p className="admin-almanac-caption">Tỷ lệ “có cả” chỉ tính các thao tác trong cùng một phiên, không xác nhận thứ tự thực hiện. Lưu và tạo file trong cùng phiên chỉ tính một lần ở ô đầu; chưa có phiên thì hiển thị “—”.</p>}
+    {outcomes.length>0&&<p className="admin-almanac-caption">Tỷ lệ “có cả” chỉ tính các thao tác trong cùng một phiên, không xác nhận thứ tự thực hiện. Mục “Tìm ngày rồi lưu hoặc tạo file lịch” dùng thời điểm ghi nhận lần đầu của mỗi thao tác. Một phiên có cả lưu và tạo file vẫn chỉ tính một lần.</p>}
     <ol className="admin-almanac-steps">{report.steps.map(step=>{const percent=report.sessions?Math.round(step.visits/report.sessions*1000)/10:0;return <li key={step.event}><div><span>{ALMANAC_EVENT_LABELS[step.event]}</span><b>{step.visits} phiên <small>· {report.sessions?percent+'%':'—'}</small></b></div><progress max={100} value={Math.min(percent,100)} aria-label={ALMANAC_EVENT_LABELS[step.event]}/></li>;})}</ol>
     <p className="admin-almanac-caption">Các bước có thể diễn ra độc lập, không nhất thiết theo thứ tự. “Lưu” được xác nhận từ máy chủ; “tạo file” không có nghĩa là đã nhập lịch hoặc nhận thông báo. Dữ liệu có thể thiếu do chặn đo lường, DNT/GPC hoặc tắt JavaScript; được giữ tối đa {report.retentionDays} ngày.</p>
     <details className="admin-almanac-breakdown"><summary>Xem theo ngày và nguồn truy cập</summary>

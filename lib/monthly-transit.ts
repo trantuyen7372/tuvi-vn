@@ -129,20 +129,34 @@ export function calculateMonthlyTransits(chart: ChartView): MonthlyTransit[] {
       focusArea = 'Sức khỏe & Bình an';
       summary = `Cơ thể phát tín hiệu cần được chăm sóc, nghỉ ngơi điều độ sau chuỗi ngày làm việc căng thẳng.`;
       actionAdvice = 'Duy trì chế độ sinh hoạt lành mạnh, khám sức khỏe định kỳ và giải tỏa áp lực tâm lý.';
-    } else if (palaceName.includes('Nô Bộc') || palaceName.includes('Huynh Đệ')) {
+    } else if (palaceName.includes('Nô Bộc')) {
       focusArea = 'Bạn bè & Đồng nghiệp';
-      summary = `Các mối quan hệ tương hỗ xã hội diễn ra nhộn nhịp, có người trợ lực hoặc đồng hành.`;
+      summary = `Các mối quan hệ xã hội, đồng nghiệp và cộng sự diễn ra nhộn nhịp, có người trợ lực hoặc đồng hành.`;
       actionAdvice = rating === 'Cẩn Trọng'
         ? 'Chọn bạn mà chơi, cẩn trọng thị phi bằng mặt không bằng lòng sau lưng.'
         : 'Tận dụng sức mạnh tập thể và sự hỗ trợ chân thành từ các cộng sự đáng tin.';
+    } else if (palaceName.includes('Huynh Đệ')) {
+      focusArea = 'Anh chị em & Người thân';
+      summary = `Quan hệ với anh chị em, người thân cùng thế hệ được chú ý; dễ có dịp gặp gỡ, bàn bạc hoặc tương trợ nhau.`;
+      actionAdvice = rating === 'Cẩn Trọng'
+        ? 'Nhường nhịn khi bàn chuyện chung với anh chị em, rõ ràng trong tiền bạc để tránh hiểu lầm.'
+        : 'Chủ động hỏi han, giúp đỡ anh chị em; sự đồng lòng trong nhà sẽ thành điểm tựa.';
     } else if (palaceName.includes('Phúc Đức')) {
       focusArea = 'Tâm trí & Quý nhân';
       summary = `Được tổ tiên che chở, tâm tư thanh thản, trực giác nhạy bén dẫn dắt đi đúng hướng.`;
       actionAdvice = 'Làm việc thiện tích phúc, hướng về cội nguồn và giữ tinh thần an lạc, hướng thiện.';
+    } else if (palaceName.includes('Phụ Mẫu')) {
+      focusArea = 'Cha mẹ & Bề trên';
+      summary = `Tháng hướng về cha mẹ, người lớn tuổi và bề trên; giấy tờ, hợp đồng cũng là điểm cần để ý.`;
+      actionAdvice = rating === 'Cẩn Trọng'
+        ? 'Quan tâm sức khỏe cha mẹ, kiểm tra kỹ giấy tờ và tránh va chạm với cấp trên.'
+        : 'Dành thời gian thăm hỏi cha mẹ, tranh thủ sự nâng đỡ và lời khuyên từ người đi trước.';
     } else {
       focusArea = 'Gia đạo & Con cái';
       summary = `Không khí gia đình ấm cúng, có tin vui từ người thân hoặc con cái trong nhà.`;
-      actionAdvice = 'Dành thời gian chăm sóc con cái và gắn kết tình cảm giữa các thế hệ.';
+      actionAdvice = rating === 'Cẩn Trọng'
+        ? 'Kiên nhẫn lắng nghe con cái, tránh áp đặt; để ý sức khỏe và việc học của các con.'
+        : 'Dành thời gian chăm sóc con cái và gắn kết tình cảm giữa các thế hệ.';
     }
 
     result.push({

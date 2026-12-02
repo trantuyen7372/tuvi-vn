@@ -28,6 +28,7 @@ export default function AlmanacPlanner({from,to,today,activity,days,compared,err
   const[selected,setSelected]=useState(compared.map(d=>d.date)),[filter,setFilter]=useState<AssessmentStatus|'all'>('recommended'),[message,setMessage]=useState(''),[copyMessage,setCopyMessage]=useState('');
   const available=filterAvailability(days,availability);
   const visible=available.filter(d=>filter==='all'||d.assessment.status===filter);
+  const sameVerdict=compared.length>1&&compared.every(day=>day.assessment.status===compared[0].assessment.status);
   function toggle(date:string){setMessage('');if(selected.includes(date)){setSelected(selected.filter(d=>d!==date));return;}if(selected.length===3){setMessage('Đã chọn 3 ngày. Bỏ một ngày trước khi thêm ngày khác.');return;}setSelected([...selected,date]);}
   function compare(){const query=new URLSearchParams({tu:from,den:to,viec:activity,...availabilityQuery(availability)});selected.forEach(date=>query.append('ngay',date));router.push(`/xem-ngay/tim-ngay?${query}#so-sanh`);}
   return <>
@@ -76,6 +77,16 @@ export default function AlmanacPlanner({from,to,today,activity,days,compared,err
         <p role="status">{copyMessage}</p>
         {!compared.length?<p>Đánh dấu 2–3 ngày trong danh sách rồi bấm “So sánh đã chọn”. Bạn có thể đổi khoảng tìm kiếm để thêm ngày ở tháng khác.</p>:<>
           {compared.length===1&&<p>Bạn đã chọn một ngày. Hãy chọn thêm một hoặc hai ngày để so sánh.</p>}
+          {compared.length>1&&<section className="planner-differences" aria-label="Điểm khác nhau giữa các ngày">
+            <p>{sameVerdict?`Cả ${compared.length} ngày đều có cùng nhận định cho việc ${ACTIVITY_RULES[activity].label.toLocaleLowerCase('vi-VN')}. Bạn có thể chọn theo lịch rảnh và giờ tổ chức.`:'Các ngày có nhận định khác nhau cho công việc bạn chọn.'}</p>
+            <ul>{compared.map(day=>{
+              const slots=matchingHours(day,availability);
+              const fits=filterAvailability([day],availability).length>0;
+              return <li key={day.date}><b>{day.weekday}, {formatVietnamDate(day.date)}</b> · {ASSESSMENT_LABELS[day.assessment.status]}
+                {!fits?' · Ngoài lịch trình đã chọn':''}{availability.hours!=='all'&&slots.length>0?` · Giờ hoàng đạo trùng giờ rảnh: ${slots.join(', ')}`:''}
+              </li>;
+            })}</ul>
+          </section>}
           <div className="planner-compare-grid">{compared.map(d=><article key={d.date} className="planner-compare-day">
             <h3>{formatVietnamDate(d.date)}</h3><p>{d.weekday} · {d.canChi}</p><strong className={`planner-verdict is-${d.assessment.status}`} title={ASSESSMENT_LABELS[d.assessment.status]}><span aria-hidden="true">{activityVerdict(activity,d.assessment.status).symbol}</span> {activityVerdict(activity,d.assessment.status).title}</strong><AlmanacCautions cautions={d.assessment.cautions}/>
             <dl><div><dt>Âm lịch</dt><dd>{d.lunar}</dd></div><div><dt>Giải thích cho việc {ACTIVITY_RULES[activity].label.toLowerCase()}</dt><dd><Reasons assessment={d.assessment}/></dd></div>

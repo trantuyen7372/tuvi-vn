@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${BASE}/xin-xam`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${BASE}/hop-tuoi`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${BASE}/sim-hop-tuoi`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE}/bai-luan-mau`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE}/co-thu`, changeFrequency: 'weekly', priority: 0.85 },
     ...BOOKS.map((b) => ({ url: `${BASE}/co-thu/${b.slug}`, changeFrequency: 'monthly' as const, priority: 0.8 })),

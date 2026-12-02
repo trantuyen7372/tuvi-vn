@@ -33,7 +33,12 @@ function AuthForm({mode}:{mode:Mode}){
       {error&&<div role="alert" className="text-son"><p>{error}</p>{mode==='verify'&&<p className="mt-2 text-sm">Nếu link đã hết hạn hoặc được dùng trước đó, <a className="underline" href="/tai-khoan">mở tài khoản</a> để kiểm tra trạng thái và gửi lại thư xác minh. Bạn có thể cần đăng nhập.</p>}</div>}{message&&<p role="status">{message}</p>}
       {demoUrl&&<p className="rounded bg-amber-50 p-3 text-sm">Môi trường thử: <a className="underline" href={demoUrl}>Mở thư khôi phục thử</a>. Không có email thật được gửi.</p>}
     </form>
-    <nav className="mt-5 flex flex-wrap gap-4 text-sm"><a className="underline" href={`/dang-nhap?next=${encodeURIComponent(destination)}`}>Đăng nhập</a><a className="underline" href={`/dang-ky?next=${encodeURIComponent(destination)}`}>Tạo tài khoản</a><a className="underline" href="/quen-mat-khau">Quên mật khẩu</a><a className="underline" href="/tai-khoan">Tài khoản của tôi</a></nav>
+    <nav aria-label="Điều hướng tài khoản" className="mt-4 flex flex-wrap gap-x-4 text-sm">
+      {mode!=='login'&&<a className="inline-flex min-h-[44px] items-center underline" href={`/dang-nhap?next=${encodeURIComponent(destination)}`}>Đăng nhập</a>}
+      {mode!=='signup'&&<a className="inline-flex min-h-[44px] items-center underline" href={`/dang-ky?next=${encodeURIComponent(destination)}`}>Tạo tài khoản</a>}
+      {mode!=='forgot'&&<a className="inline-flex min-h-[44px] items-center underline" href="/quen-mat-khau">Quên mật khẩu</a>}
+      {mode==='verify'&&<a className="inline-flex min-h-[44px] items-center underline" href="/tai-khoan">Tài khoản của tôi</a>}
+    </nav>
   </section></main>;
 }
 export default function CustomerAuth({mode}:{mode:Mode}){return <Suspense fallback={<p className="p-6">Đang tải…</p>}><AuthForm mode={mode}/></Suspense>;}

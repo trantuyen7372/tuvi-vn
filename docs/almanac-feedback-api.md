@@ -45,8 +45,7 @@ status filter. Report contents and analytics require admin access, never public 
 
 `analytics.usage` contains unique-session counts: `viewOnly` (view, no other
 calendar milestone), `savedOrExported` (union, deduplicated), `searchAndCompare`
-and `compareAndSave` (intersections in the same session). These are not ordered
-conversion funnels. The dashboard divides the union/view-only counts by all
+and `compareAndSave` (intersections in the same session). The additional count `completedAfterSearch` counts search sessions in which the first recorded save or the first recorded export occurred at or after the first search. Its denominator is search sessions. The dashboard divides the union/view-only counts by all
 calendar sessions, search+compare by search sessions, and compare+save by compare
 sessions. An empty denominator displays a dash, never a fabricated percentage.
 

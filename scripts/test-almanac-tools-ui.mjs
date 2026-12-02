@@ -7,6 +7,12 @@ try{
  browser=await chromium.launch({executablePath:chromium.executablePath(),headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US',timezoneId:'America/Los_Angeles'});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/hydration|hydrating|minified react error|did not match|uncontrolled input|controlled input/i.test(m.text()))errors.push(m.text());});page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=500)errors.push(r.status()+' '+r.url());});
  const{WORK_PAGES}=require('../lib/almanac-work-pages.ts'),{getAlmanacDay}=require('../lib/almanac.ts');
  for(const work of WORK_PAGES){await page.goto(base+`/xem-ngay/${work.slug}?thang=12&nam=2026`);await expect(page.locator('h1')).toHaveText(work.title);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://xemtuvionline.vn/xem-ngay/'+work.slug);await expect(page.locator('.work-calendar-day')).toHaveCount(31);await expect(page.locator('.work-page-links').first().locator('[aria-current="page"]')).toHaveText(work.name);
+   if(work.slug==='cuoi-hoi'){
+     await expect(page.getByRole('link',{name:'Tìm ngày cưới cuối tuần'})).toHaveAttribute('href',/tu=2026-12-01&den=2026-12-31&viec=cuoiHoi&lich=weekends&gio=daytime/);
+     const example=await page.locator('.work-wedding-example a').getAttribute('href');
+     const exampleDate=example.match(/20[0-9]{2}-[0-9]{2}-[0-9]{2}/)[0];
+     expect([0,6]).toContain(new Date(exampleDate+'T12:00:00Z').getUTCDay());
+   }
    for(const card of await page.locator('.work-day').all()){const date=await card.getAttribute('data-date');expect(getAlmanacDay(date).assessments[work.activity].status).toBe('recommended');expect(await card.locator('h3 a').getAttribute('href')).toContain('viec='+work.activity);await expect(card.locator('.day-reasoning-summary')).toBeVisible();await expect(card.locator('.day-reasoning-summary')).toContainText('nhóm nên làm');}
    const explanation=page.locator('.work-day .day-reasoning').first();await explanation.locator('summary').click();await expect(explanation).toContainText('lunar-typescript 1.8.6');await expect(explanation).toContainText('Can Chi ngày');expect(await explanation.innerText()).not.toMatch(/[\p{Script=Han}]/u);
  }
