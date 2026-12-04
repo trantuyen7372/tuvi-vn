@@ -92,7 +92,10 @@ export default async function Home({searchParams}:{searchParams:Promise<Record<s
             </a>
           </div>
         </div>
-        <div className="hero-actions"><a className="btn" href="#lap-la-so">Lập lá số miễn phí ngay <span aria-hidden="true">↗</span></a><a className="hero-sample-link" href="/bai-luan-mau">{paid?'Đọc thử trước khi mua →':'Xem bài luận minh họa →'}</a></div>
+        <div className="hero-actions">
+          <a className="btn" href="#lap-la-so">Lập lá số</a>
+          <a className="btn-outline" href="/xem-ngay">Xem ngày hôm nay</a>
+        </div>
         <p className="hero-reassurance"><span aria-hidden="true">✓</span> Miễn phí lập lá số <span aria-hidden="true">·</span> Không cần đăng nhập</p>
         <div className="hero-signature">
           <CelestialMark/>
@@ -107,7 +110,10 @@ export default async function Home({searchParams}:{searchParams:Promise<Record<s
           </div>
         </div>
       </div>
-      <div id="lap-la-so" className="hero-form-wrap"><BirthForm key={initialDate||'new'} initialDate={initialDate}/><p className="hero-form-note">Lá số được lập theo ngày giờ sinh và năm xem bạn chọn.</p></div>
+      <div id="lap-la-so" className="hero-form-wrap">
+        <BirthForm key={initialDate||'new'} initialDate={initialDate}/>
+        <p className="hero-form-note"><a href="/bai-luan-mau">{paid?'Đọc thử trước khi mua →':'Xem bài luận minh họa →'}</a></p>
+      </div>
     </section>
 
     <div className="home-highlights site-container">

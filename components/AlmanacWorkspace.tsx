@@ -13,7 +13,6 @@ import AlmanacMeasurement from './AlmanacMeasurement';
 import AlmanacWeek from './AlmanacWeek';
 import AlmanacDayRating from './AlmanacDayRating';
 import AlmanacWeather from './AlmanacWeather';
-import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
 import type {AlternativeDays} from '@/lib/almanac-planner';
 import {explainActivity,type ActivityAssessmentView,type AlmanacExplanationContext} from '@/lib/almanac-explanation';
 
@@ -24,10 +23,10 @@ function Reasons({ assessment, activity }: { assessment: ActivityAssessmentView;
   </div>)}</div>;
 }
 
-export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, alternatives, version, explanation, cautions }: {
+export default function AlmanacWorkspace({ date, today, isToday, days, week, previousMonth, nextMonth, assessments, boundary, overview, quickInfo, workLinks, alternatives, version, explanation, cautions }: {
   date: string; today: string; isToday: boolean; days: CalendarDay[]; week:CalendarDay[]; alternatives: AlternativeDays|null; version:string;
   previousMonth: string | null; nextMonth: string | null;
-  assessments: Record<ActivityId,ActivityAssessmentView>; boundary: string | null; overview: ReactNode; quickInfo: ReactNode;
+  assessments: Record<ActivityId,ActivityAssessmentView>; boundary: string | null; overview: ReactNode; quickInfo: ReactNode; workLinks: ReactNode;
   cautions?:string[];
   explanation:AlmanacExplanationContext;
 }) {
@@ -45,7 +44,6 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
   const previous = shiftDate(date,-1), next = shiftDate(date,1);
   const selected = activity === 'all' ? null : assessments[activity];
   const plannerHref=`/xem-ngay/tim-ngay?tu=${date}&den=${[shiftDate(date,30),MAX_DATE].sort()[0]}&viec=${activity==='all'?'xuatHanh':activity}`;
-  const rating=calendarRating(selected?selected.status:summarizeDay(assessments).status,activity);
   function changeActivity(value: string) {
     const filter = parseActivity(value);
     const url = new URL(window.location.href);
@@ -65,6 +63,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
     <AlmanacMeasurement contextKey={`${date}:${activity}`}/>
     <noscript><style>{'.day-workspace-aside{display:block!important;position:static!important}.day-calendar-toggle{display:none!important}'}</style></noscript>
     <AlmanacDayRating date={date} activity={activity} assessments={assessments} onActivityChange={changeActivity} cautions={cautions} plannerHref={plannerHref}/>
+    {workLinks}
     <nav className="day-view-nav" aria-label="Tra cứu lịch"><Link prefetch={false} href={almanacHref(null,activity)} aria-current={isToday?'page':undefined}>Lịch hôm nay</Link>
       {isAlmanacDate(shiftDate(today,1))&&<Link prefetch={false} href={almanacHref(shiftDate(today,1),activity)}>Ngày mai</Link>}
       <a href="#lich-thang" onClick={()=>setCalendarOpen(true)}>Lịch tháng</a>
@@ -87,7 +86,7 @@ export default function AlmanacWorkspace({ date, today, isToday, days, week, pre
     </section>
     <AlmanacWeek days={week} date={date} today={today} activity={activity}/>
     <div className="day-calendar-layout">
-      <div className={`day-overview is-${rating.status}`}><div className="day-overview-rating"><b>{rating.symbol} {rating.label}</b><span>{rating.context}</span></div>{overview}
+      <div className="day-overview">{overview}
         <Link className="day-lunar-reminder" href={`/xem-ngay/nhac-lich-am?date=${date}`}>Tạo nhắc lịch cho ngày âm này →</Link>
       </div>
       <aside id="workspace-calendar" className={`day-workspace-aside ${calendarOpen ? 'is-open' : ''}`} aria-label="Tra cứu trong tháng">

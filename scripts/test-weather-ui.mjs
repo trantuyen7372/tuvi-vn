@@ -33,7 +33,14 @@ try {
  const weather=()=>page.locator('.almanac-weather');
  await expect(weather().getByLabel('Địa điểm dự báo')).toBeEnabled();await expect(weather().getByLabel('Địa điểm dự báo')).toHaveValue('ha-noi');await expect(weather().locator('.weather-forecast')).toBeVisible();expect(requests).toEqual([{location:'ha-noi',date:today}]);const verdict=await page.locator('#day-verdict-title').innerText();
  await weather().getByLabel('Địa điểm dự báo').selectOption('ho-chi-minh');await expect(weather().locator('.weather-forecast')).toBeVisible();await weather().getByLabel('Địa điểm dự báo').selectOption('ha-noi');await expect(weather().locator('.weather-forecast')).toBeVisible();
- await expect(weather().locator('.weather-overview')).toContainText('24,5–26,5');await expect(weather()).toContainText('UTC+7');await expect(weather().locator('footer')).toContainText('MET Norway');await expect(weather().locator('footer')).toContainText('không thay đổi đánh giá tốt/xấu');
+ await expect(weather().locator('.weather-overview')).toContainText('24,5–26,5');await expect(weather()).toContainText('UTC+7');await expect(weather()).not.toContainText('MET Norway');
+ const sources=page.locator('#nguon-lich');
+ await expect(sources).toBeHidden();
+ await page.locator('.day-source-disclosure>summary').click();
+ await expect(sources.getByRole('link',{name:'MET Norway'})).toHaveAttribute('href','https://api.met.no/doc/locationforecast/HowTO');
+ await expect(sources.getByRole('link',{name:'CC BY 4.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by/4.0/');
+ await page.locator('.day-source-disclosure>summary').click();
+ await expect(weather().locator('footer')).toContainText('không thay đổi đánh giá tốt/xấu');
  await weather().locator('.weather-hours>summary').click();await expect(weather().locator('.weather-hours li')).toHaveCount(3);await expect(weather().locator('.weather-hours li').first()).toContainText('00:00');await expect(weather().locator('.weather-hours li').first()).toContainText('0 mm');await expect(weather().locator('.weather-hours li').nth(1)).toContainText('Chưa có dữ liệu mưa');await expect(weather().locator('.weather-hours li').last()).toContainText('23:00–05:00 hôm sau');await expect(weather()).toContainText('12,6 km/h');
  await expect(page.locator('#day-verdict-title')).toHaveText(verdict);expect(await page.evaluate(()=>localStorage.getItem('tuvi.weather.location.v1'))).toBe('ha-noi');
  pass('Mặc định Hà Nội và tự tải sau hydration; đơn vị/giờ Việt Nam, thiếu dữ liệu và nguồn đúng; không đổi nhận định lịch');

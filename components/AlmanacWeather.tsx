@@ -79,6 +79,6 @@ export default function AlmanacWeather({date,today}:{date:string;today:string}) 
       :!current?<p className="weather-empty" role="status">Đang tải dự báo cho {weatherLocation(location)?.name}…</p>
       :current.status==='ready'?<Forecast forecast={current}/>
       :<p className="weather-empty" role="status">Chưa có dự báo cho ngày này tại {current.location.name}. Dữ liệu hiện có từ {formatVietnamDate(current.availableFrom)} đến {formatVietnamDate(current.availableUntil)}.</p>}
-    <footer><p>Dự báo tại điểm đại diện của địa điểm đã chọn, có thể thay đổi khi gần ngày thực hiện. Thời tiết được xem riêng, không thay đổi đánh giá tốt/xấu theo lịch cổ truyền.</p><p>Nguồn: <a href="https://api.met.no/doc/locationforecast/HowTO" target="_blank" rel="noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Đã quy đổi giờ Việt Nam, gió sang km/h và Việt hóa mô tả.</p></footer>
+    <footer><p>Dự báo tại điểm đại diện của địa điểm đã chọn, có thể thay đổi khi gần ngày thực hiện. Thời tiết được xem riêng, không thay đổi đánh giá tốt/xấu theo lịch cổ truyền.</p></footer>
   </section>;
 }

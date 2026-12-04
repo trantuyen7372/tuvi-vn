@@ -5,6 +5,7 @@ Module._resolveFilename=function(name,...args){return originalResolve.call(this,
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,f);
 const {weatherLocation,WEATHER_LOCATIONS}=require('../lib/weather-locations.ts');
 const {weatherCondition,weatherTime,weatherWindow}=require('../lib/weather-display.ts');
+const {mock}=require('node:test');
 const originalFetch=global.fetch,originalNow=Date.now;
 let clock=Date.parse('2026-12-01T16:30:00Z'),checks=[];
 Date.now=()=>clock;
@@ -60,9 +61,10 @@ async function main(){
   }
  });
  await test('API công khai trả dữ liệu đúng địa điểm, không cookie; lỗi nguồn không lộ chi tiết',async()=>{
+  mock.timers.enable({apis:['Date'],now:clock});
   const {api}=reload();global.fetch=async()=>response();let r=await api.GET(new Request('http://localhost/api/weather?date=2026-12-02&location=hue'));assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);assert.match(r.headers.get('x-robots-tag'),/noindex/);assert.equal(r.headers.get('cache-control'),'no-store');const data=await r.json();assert.equal(data.location.name,'Huế');assert.equal(data.slots.length,2);
   const failed=reload().api;global.fetch=async()=>{throw Error('PRIVATE NETWORK DETAIL');};r=await failed.GET(new Request('http://localhost/api/weather?date=2026-12-02&location=hue'));assert.equal(r.status,503);assert.equal(r.headers.get('retry-after'),'60');assert.ok(!(await r.text()).includes('PRIVATE'));
  });
  console.log(JSON.stringify({passed:checks.length,checks}));
 }
-main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{global.fetch=originalFetch;Date.now=originalNow;});
+main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{mock.timers.reset();global.fetch=originalFetch;Date.now=originalNow;});

@@ -259,6 +259,7 @@
 .planner-reasons { font-size:.875rem; color:var(--day-ink); margin:12px 0; overflow-wrap:anywhere; }
 .planner-reasons ul { list-style:disc; padding-left:20px; margin:8px 0; }
 .planner-empty { text-align:center; padding:32px 15px; background:#f7f9f7; border-radius:8px; margin-top:18px; }
+.planner-empty-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:14px; }
 .planner-empty h3 { font-size:1rem; font-weight:600; }
 .planner-empty p { font-size:.875rem; color:var(--day-muted); }
 .planner-compare-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-top:20px; }

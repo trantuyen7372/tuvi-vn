@@ -4,7 +4,6 @@ import {briefActivityReason,type ActivityAssessmentView} from '@/lib/almanac-exp
 import {SaveAlmanacDate} from './SavedAlmanacDates';
 import type {ActivityFilter} from '@/lib/almanac-navigation';
 import {calendarRating,summarizeDay} from '@/lib/almanac-verdict';
-import {formatVietnamDate} from '@/lib/almanac-date';
 import AlmanacActivityOptions from './AlmanacActivityOptions';
 
 export default function AlmanacDayRating({date,activity,assessments,onActivityChange,cautions,plannerHref}:{date:string;activity:ActivityFilter;assessments:Record<ActivityId,ActivityAssessmentView>;onActivityChange:(id:string)=>void;cautions?:string[];plannerHref:string}){
@@ -12,7 +11,6 @@ export default function AlmanacDayRating({date,activity,assessments,onActivityCh
   const rating=calendarRating(status,activity);
   return <section className={`day-rating-banner is-${status}`} aria-labelledby="calendar-rating-title">
     <div className="day-rating-copy"><div aria-live="polite" aria-atomic="true">
-      <p className="day-rating-date">NHẬN ĐỊNH NGÀY {formatVietnamDate(date)}</p>
       <div className="day-rating-headline"><span aria-hidden="true">{rating.symbol}</span><h2 id="calendar-rating-title">{rating.label}</h2></div>
       <p className="day-rating-context">{rating.context}{status==='mixed'&&<b> · {activity==='all'?'Tùy công việc':'Cần cân nhắc'}</b>}</p>
       <p className="day-rating-description">{activity==='all'?rating.description:briefActivityReason(activity,assessments[activity])}</p>
@@ -20,6 +18,7 @@ export default function AlmanacDayRating({date,activity,assessments,onActivityCh
       <a className="day-rating-evidence" href="#ket-luan-ngay">{cautions?.length?'Xem đánh giá và lưu ý trong ngày':'Vì sao có đánh giá này?'}</a>
       {activity!=='all'&&<div className="day-rating-actions" id="luu-ngay">
         <SaveAlmanacDate key={date+activity} date={date} activity={activity}/>
+        {activity==='xuatHanh'&&<a href="#gio-xuat-hanh">Xem giờ xuất hành</a>}
         <Link prefetch={false} href={plannerHref}>Tìm ngày khác →</Link>
       </div>}
     </div>

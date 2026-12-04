@@ -40,7 +40,7 @@ try{
   await noOverflow('Trang chủ desktop không tràn ngang');await shot('home-desktop');
   for(const width of [320,390,768]){await page.setViewportSize({width,height:844});await noOverflow(`Trang chủ ${width}px không tràn ngang`);}
   await page.setViewportSize({width:390,height:844});await shot('home-mobile',true);
-  await page.getByRole('link',{name:'Lập lá số miễn phí ngay',exact:true}).click();
+  await page.locator('.hero-actions').getByRole('link',{name:'Lập lá số',exact:true}).click();
   await expect(page.getByLabel('Họ và tên (không bắt buộc)')).toBeInViewport();check('Nút lập lá số đưa thẳng đến form trên mobile');
   await page.getByText('Chưa biết chính xác giờ sinh thì làm sao?',{exact:true}).click();
   await expect(page.getByText('Hãy hỏi lại gia đình hoặc đối chiếu giấy tờ trước khi mua.',{exact:false})).toBeVisible();check('FAQ mở được trên mobile');

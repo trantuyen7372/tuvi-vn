@@ -13,6 +13,12 @@ try{
   await page.goto(base);await page.locator('.birth-form').waitFor();
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});await fits();
+    const actions=page.locator('.hero-actions');
+    for(const name of ['Lập lá số','Xem ngày hôm nay']){
+      const link=actions.getByRole('link',{name,exact:true});
+      await expect(link).toBeInViewport({ratio:1});
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
     const form=await page.locator('.birth-form').boundingBox();
     if(width<=800){expect(form.y).toBeLessThan(520);await expect(page.locator('.site-mobile-menu summary')).toBeVisible();await expect(page.locator('.site-nav-links a').first()).toBeVisible();const firstLink=await page.locator('.site-nav-links').boundingBox(),mobileMenu=await page.locator('.site-mobile-menu').boundingBox();expect(Math.abs(firstLink.y-mobileMenu.y)).toBeLessThan(1);expect(firstLink.x+firstLink.width).toBeLessThanOrEqual(mobileMenu.x+1);}
     else{await expect(page.locator('.site-mobile-menu')).toBeHidden();expect(form.x).toBeGreaterThan(700);}
@@ -24,7 +30,8 @@ try{
   await page.screenshot({path:out+'/menu-390.png'});
   await page.keyboard.press('Escape');await expect(menu).not.toHaveAttribute('open');await expect(menu.locator('summary')).toBeFocused();
   await menu.locator('summary').click();await menu.getByRole('link',{name:/Hướng dẫn/}).click();await page.waitForURL('**/huong-dan');await expect(page.locator('.site-mobile-menu')).not.toHaveAttribute('open');pass('Menu mở, đóng bằng Escape và điều hướng đến trang kiến thức');
-  await page.goto(base);await page.getByRole('link',{name:'Lập lá số miễn phí ngay',exact:true}).click();await expect(page.getByLabel('Họ và tên (không bắt buộc)')).toBeInViewport();
+  await page.goto(base);await page.locator('.hero-actions').getByRole('link',{name:'Xem ngày hôm nay'}).click();await expect(page).toHaveURL(base+'/xem-ngay');await expect(page.locator('#calendar-rating-title')).toBeVisible();
+  await page.goto(base);await page.locator('.hero-actions').getByRole('link',{name:'Lập lá số',exact:true}).click();await expect(page.getByLabel('Họ và tên (không bắt buộc)')).toBeInViewport();
   const labelSize=await page.locator('label[for=birth-name]').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));expect(labelSize).toBeGreaterThanOrEqual(14);pass('Nút bắt đầu đến đúng form, nhãn nhập liệu lớn hơn');
   await page.getByLabel('Ngày sinh',{exact:true}).selectOption('31');await page.getByLabel('Tháng sinh',{exact:true}).selectOption('2');await page.getByLabel('Năm sinh',{exact:true}).fill('2000');await page.getByRole('button',{name:'Lập lá số',exact:true}).click();await expect(page.locator('form [role=alert]')).toHaveText('Ngày sinh không tồn tại');
   await page.getByLabel('Ngày sinh',{exact:true}).selectOption('1');await page.getByRole('button',{name:'Lập lá số',exact:true}).click();await page.waitForURL('**/la-so?**');await expect(page.getByRole('heading',{name:'Nhìn nhanh lá số của bạn'})).toBeVisible();await fits();

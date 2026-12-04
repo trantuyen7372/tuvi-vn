@@ -62,10 +62,9 @@ export default function AlmanacPage({ date, isToday = false, activity=DEFAULT_AC
     <Breadcrumbs items={[{name:'Trang chủ',path:'/'},{name:'Xem ngày',path:'/xem-ngay'}, ...(!isToday ? [{name:label,path:`/xem-ngay/${date}`}] : [])]} />
     <header className="day-page-heading"><div><p className="day-eyebrow">LỊCH VẠN NIÊN</p>
       <h1>Xem ngày tốt xấu <span>{isToday ? 'hôm nay' : 'ngày'} {label}</span></h1>
-      <p>Lịch âm dương Việt Nam, giờ hoàng đạo và ngày phù hợp cho từng công việc.</p></div><span className="day-timezone">Giờ Việt Nam · UTC+7</span>
+      <p className="day-date-summary">{day.dayOfWeek}, <time dateTime={date}>{label}</time> · Âm {day.lunarText} · {day.canChiDay}</p></div><span className="day-timezone">Giờ Việt Nam · UTC+7</span>
     </header>
-    <WorkPageLinks/>
-    <AlmanacWorkspace explanation={explanationContext(day)} cautions={day.assessments.xuatHanh.cautions} version={day.assessmentVersion} alternatives={activity==='all'?null:alternativeDays(date,activity)} key={date} date={date} today={today} isToday={isToday} days={days} week={week} assessments={compactAssessments(day.assessments)}
+    <AlmanacWorkspace workLinks={<WorkPageLinks/>} explanation={explanationContext(day)} cautions={day.assessments.xuatHanh.cautions} version={day.assessmentVersion} alternatives={activity==='all'?null:alternativeDays(date,activity)} key={date} date={date} today={today} isToday={isToday} days={days} week={week} assessments={compactAssessments(day.assessments)}
       previousMonth={isAlmanacDate(previousMonth) ? previousMonth : null} nextMonth={isAlmanacDate(nextMonth) ? nextMonth : null}
       boundary={day.monthBoundary ? `Ngày giao tiết: tháng tiết khí đổi từ ${day.monthBoundary.before} sang ${day.monthBoundary.after} lúc ${formatVietnamDateTime(day.monthBoundary.at)} (giờ Việt Nam). Xem căn cứ trong từng khoảng.` : null}
       overview={<section className="day-sheet" aria-label={`Lịch ngày ${label}`}>
@@ -77,7 +76,6 @@ export default function AlmanacPage({ date, isToday = false, activity=DEFAULT_AC
           </div></div>
         <dl className="day-hero-facts"><div><dt>Can Chi ngày</dt><dd>{day.canChiDay}</dd></div><div><dt>Can Chi tháng</dt><dd>{day.canChiMonth}</dd></div><div><dt>Can Chi năm</dt><dd>{day.canChiYear}</dd></div><div><dt>Tiết khí</dt><dd>{day.term.name}</dd></div><div><dt>Thập nhị trực</dt><dd>{day.truc.name}</dd></div><div><dt>Nạp âm</dt><dd>{day.elementNapAm}</dd></div></dl>
         <div className="day-sheet-hours"><h2>Giờ hoàng đạo <a href="#gio-trong-ngay">Xem đủ 12 giờ</a></h2><div>{day.gioHoangDao.map(hour=><span key={hour.branch}><b>{hour.branch}</b> {hour.branch==='Tý'?'00–01h, 23–24h':hour.timeRange.replaceAll(':00','')+'h'}</span>)}</div></div>
-        <p className="day-sheet-note">Chọn công việc bên dưới để xem ngày này nên làm gì.</p>
       </section>}
       quickInfo={<section className="day-card day-quick-hours" aria-labelledby="quick-hours-title"><div className="day-card-heading"><div><p className="day-eyebrow">THAM KHẢO TRONG NGÀY</p><h2 id="quick-hours-title">Giờ hoàng đạo & hướng xuất hành</h2></div><a href="#gio-trong-ngay">Đủ 12 giờ</a></div>
         <div className="day-hour-timeline"><p>24 giờ trong ngày · giờ Việt Nam</p><div className="day-hour-scale" aria-hidden="true">{['00h','06h','12h','18h','24h'].map(t=><span key={t}>{t}</span>)}</div><div className="day-hour-track" role="img" aria-label="Phân bố giờ hoàng đạo và hắc đạo từ 00 giờ đến 24 giờ. Giờ Tý được tách ở hai đầu ngày; các khung giờ thuận được liệt kê bên dưới.">{timeline.map(slot=><span key={slot.range} style={{flex:slot.duration}} className={slot.hour.isHoangDao?'is-good':''} title={`${slot.range} · ${slot.hour.canChi} · ${slot.hour.star}`}/>)}</div><div className="day-hour-legend"><span><i className="is-good"/>Hoàng đạo</span><span><i/>Hắc đạo</span></div></div>
@@ -169,6 +167,8 @@ export default function AlmanacPage({ date, isToday = false, activity=DEFAULT_AC
               </ul>
               <a href="/phuong-phap">Tìm hiểu phương pháp của website</a>
             </details>
+            <h3>Dữ liệu dự báo thời tiết</h3>
+            <p>Dự báo do <a href="https://api.met.no/doc/locationforecast/HowTO" target="_blank" rel="noreferrer">MET Norway</a> cung cấp theo giấy phép <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Trang hiển thị giờ Việt Nam, đổi tốc độ gió sang km/h và dịch mô tả thời tiết sang tiếng Việt.</p>
           </div>
         </div>
       </details>

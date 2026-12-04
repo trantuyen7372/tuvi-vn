@@ -29,6 +29,9 @@ try{
   await expect(page.locator('#calendar-rating-title')).toHaveText('Ngày tốt');
   const answer=page.locator('.day-rating-banner');
   await expect(answer.locator('.day-rating-description')).toContainText('xuất hành trong mục nên làm');
+  await expect(page.locator('.day-date-summary')).toHaveText('Thứ Năm, 03/12/2026 · Âm 25/10 · Tân Hợi');
+  await answer.getByRole('link',{name:'Xem giờ xuất hành'}).click();
+  await expect(page.locator('#gio-xuat-hanh .day-travel-grid')).toBeVisible();
   await expect(answer.getByRole('link',{name:'Tìm ngày khác'})).toHaveAttribute('href',/tu=2026-12-03.*viec=xuatHanh/);
   await expect(answer.locator('.planner-save summary')).toBeVisible();
   await expect(page.locator('.day-lunar-reminder')).toHaveAttribute('href','/xem-ngay/nhac-lich-am?date=2026-12-03');
@@ -112,7 +115,7 @@ try{
     const visibleLabels={recommended:['Ngày tốt','Tốt'],avoid:['Ngày xấu','Xấu'],mixed:['Ngày bình thường','BT'],unknown:['Ngày bình thường','BT']};
     await expect(page.locator('#calendar-rating-title')).toHaveText(visibleLabels[status][0]);
     await expect(page.locator('.day-rating-context')).toContainText('Cho việc:');
-    await expect(page.locator('.day-overview-rating')).toContainText(visibleLabels[status][0]);
+    await expect(page.locator('.day-overview-rating')).toHaveCount(0);
     await expect(page.locator('.month-day[aria-current=date] .month-rating')).toHaveText(visibleLabels[status][1]);
     await expect(page.locator('.day-week-strip a[aria-current=date] small')).toHaveText(visibleLabels[status][1]);
     if(status==='mixed')await expect(page.locator('.day-rating-description')).toContainText('trước và sau');
